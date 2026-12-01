@@ -4,6 +4,10 @@ title: "What changed"
 
 *One line per change, newest first. The front page shows the top of this list; this page keeps all of it. Rubrics: NEW TERM (a term added), TERM (an entry), CLUSTER (a cluster's page or its members), SOURCE (literature), CURVE (the attention curves), GRAPH (the drawings), SITE (everything else), START (how the Cabinet began). WORD and QUESTION are not changes: they run in the news band to explain a term or ask what it asks.*
 
+## December 2026
+
+- **TERM** · thirteen more entries explain the word first and open with a question, from [[Rizz]] and [[Sharenting]] to [[Recommender Systems]]
+
 ## November 2026
 
 - **TERM** · Gender & Identity: each Literal meaning now explains the word before the definition, from [[Manosphere]] to [[Tradwife]]
