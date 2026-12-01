@@ -7,6 +7,7 @@ version: V2
 analysis_version: pending
 entry_image: technostress.jpg
 entry_image_caption: "By Narrative Typographer Marco Pieck"
+entry_image_alt: "Drawing: the word Technostress drawn as an electrical circuit with resistors and connection points"
 ---
 
 ***The update changed everything. You do not know where anything is.***
@@ -16,9 +17,6 @@ entry_image_caption: "By Narrative Typographer Marco Pieck"
 
 **Origin**
 Craig Brod coined **technostress** in **1984** to describe the difficulty workers experienced adapting to computer technology. Tarafdar et al. (2007) established the modern framework, identifying five techno-stressors: techno-overload, techno-invasion, techno-complexity, techno-insecurity, and techno-uncertainty. The concept has since expanded to cover all age groups and contexts.
-
-![Drawing: the word Technostress drawn as an electrical circuit with resistors and connection points](technostress.jpg)
-<small>*By [Narrative Typographer](https://digitale-alertheid.nl/narrative-typography-the-metaphoric-visualisation-of-terms/ "Read about Narrative Typography.") Marco Pieck*</small>
 
 > Stress produced by the use of digital technology, or by the inability to use it effectively, and experienced across all age groups.
 

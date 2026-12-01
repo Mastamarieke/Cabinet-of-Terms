@@ -10,6 +10,7 @@ version: V3
 analysis_version: pending
 entry_image: predatory-design.png
 entry_image_caption: "By Narrative Typographer Anne-Marie Bruinsma"
+entry_image_alt: "Drawing: a gingerbread house with eyes and a mouth full of teeth, with the words Predatory Design"
 attention_moments:
   - month: 2025-08
     note: "Searches jumped from around 10 to 42. In the same month Google Trends jumped for five other low-volume terms in the Cabinet while Wikipedia did not follow, so this is a change in how Google counts, not attention to the term."
@@ -30,9 +31,6 @@ semantic_landscape: |
 **Literal meaning:** *Predatory* comes from the Latin *praedator*, a plunderer or hunter; in English it also means exploiting others for personal gain. The word is older in finance, where *predatory lending* means imposing unfair and abusive loan terms on borrowers. Put next to *design*, the hunt moves into the product itself. **[[Predatory Design|Predatory design]]** is technology built to make its users spend more money than they meant to, by working on their weak spots: in a game, an app, a device or an AI system. It uses the techniques of [[Persuasive Technology]] for the maker's gain and at the user's cost.
 
 **Origin:** Games stopped being something you buy once and became services you keep paying for. ==Researchers studied 13 patents for in-game purchase systems that track players and adjust offers and prices to keep them spending, and warned that they could exploit vulnerable players such as adolescents and problem gamers== ([[King-PredatoryDesign-2019|King et al., 2019]]: a review of game patents from a consumer protection perspective). Two years later the practice had a name in a title, ==Predatory Monetisation?== ([[Secondary-PredatoryDesign#1. Predatory Monetisation? A Categorisation of Unfair, Misleading and Aggressive Monetisation Techniques in Digital Games from the Player Perspective|Petrovskaya & Zendle, 2021]]: 1,104 players described purchases that felt misleading, aggressive or unfair).
-
-![Drawing: a gingerbread house with eyes and a mouth full of teeth, with the words Predatory Design](predatory-design.png)
-<small>*By [Narrative Typographer](https://digitale-alertheid.nl/narrative-typography-the-metaphoric-visualisation-of-terms/ "Read about Narrative Typography.") Anne-Marie Bruinsma*</small>
 
 > Design that makes money from your weak spots: the thrill of chance, the fear of missing out, the wish to belong.
 
