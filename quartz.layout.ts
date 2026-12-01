@@ -33,15 +33,24 @@ export const defaultContentPageLayout: PageLayout = {
     // Since 08-11-2026 one thin line right under the pink head, before the date line: returning
     // readers see the news at once, new readers read past it to the introduction
     Component.Ticker(),
+    // where an entry has a drawing (01-12-2026, Marieke): the opening question as the head of
+    // the page, level with the menu, then the drawing, its credit, the date line, the field
+    Component.EntryHook(),
+    Component.EntryDrawing(),
     Component.ContentMeta(),
     Component.TagList(),
-    Component.ConditionalRender({
-      component: Component.Graph({ localGraph: { showTags: false }, globalGraph: { removeTags: ["source"] } }),
-      condition: (page) => !ABOUT_PAGES.includes(page.fileData.slug ?? ""),
+    // the field as one group, set after Literal meaning by renderPage (01-12-2026)
+    Component.FieldGroup({
+      components: [
+        Component.ConditionalRender({
+          component: Component.Graph({ localGraph: { showTags: false }, globalGraph: { removeTags: ["source"] } }),
+          condition: (page) => !ABOUT_PAGES.includes(page.fileData.slug ?? ""),
+        }),
+        Component.GraphStory(),
+        Component.AttentionChart(),
+        Component.Outward(),
+      ],
     }),
-    Component.GraphStory(),
-    Component.AttentionChart(),
-    Component.Outward(),
     Component.Voice(),
     Component.RelatedTerms(),
     Component.Citations(),
@@ -82,17 +91,23 @@ export const defaultListPageLayout: PageLayout = {
   beforeBody: [
     Component.Breadcrumbs(),
     Component.ArticleTitle(),
+    Component.EntryHook(),
+    Component.EntryDrawing(),
     Component.ContentMeta(),
     // Every page that is about one thing keeps its own graph: a cluster's About page, a term
     // in its own folder, a Sources/ overview. The folder root and the tag pages have no links
     // of their own, so their local graph was always an empty box; there the map is the picture.
-    Component.ConditionalRender({
-      component: Component.Graph({ localGraph: { depth: 1, scale: 0.9, showTags: false }, globalGraph: { removeTags: ["source"] } }),
-      condition: (page) => !isWholeVaultPage(page.fileData.slug ?? ""),
+    Component.FieldGroup({
+      components: [
+        Component.ConditionalRender({
+          component: Component.Graph({ localGraph: { depth: 1, scale: 0.9, showTags: false }, globalGraph: { removeTags: ["source"] } }),
+          condition: (page) => !isWholeVaultPage(page.fileData.slug ?? ""),
+        }),
+        Component.GraphStory(),
+        Component.AttentionChart(),
+        Component.Outward(),
+      ],
     }),
-    Component.GraphStory(),
-    Component.AttentionChart(),
-    Component.Outward(),
     Component.Voice(),
     Component.RelatedTerms(),
     Component.Citations(),

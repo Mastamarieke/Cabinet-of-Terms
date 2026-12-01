@@ -6,6 +6,8 @@ title: "What changed"
 
 ## December 2026
 
+- **SITE** · entries open with their question, map after the word
+- **CLUSTER** · [[Gender & Identity]]: gender and identity as a market
 - **TERM** · thirteen more entries explain the word first and open with a question, from [[Rizz]] and [[Sharenting]] to [[Recommender Systems]]
 
 ## November 2026

@@ -181,7 +181,12 @@ function align() {
   const nav = ls?.querySelector(".page-title") as HTMLElement | null
   const rh = rs?.querySelector("h3")
   const rbox = (rh?.closest(".right.sidebar > *") as HTMLElement | null) ?? null
-  const firstLine = (center.querySelector(".content-meta") ?? center.querySelector("article")) as HTMLElement | null
+  // where a drawing opens the page as a title plate, the menu starts level with the opening
+  // question under it (01-12-2026, Marieke)
+  const firstLine = (center.querySelector(".entry-hook") ??
+    center.querySelector("figure.entry-drawing") ??
+    center.querySelector(".content-meta") ??
+    center.querySelector("article")) as HTMLElement | null
   const pc = center.querySelector(".page-header") as HTMLElement | null
   if (pc) pc.style.marginTop = "0px"
   for (const e of [nav, rbox]) if (e) e.style.marginTop = "0px"

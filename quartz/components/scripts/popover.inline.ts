@@ -144,6 +144,30 @@ function clearActivePopover() {
 
 document.addEventListener("nav", () => {
   const links = [...document.querySelectorAll("a.internal")] as HTMLAnchorElement[]
+
+  // the cluster in the title line at the top (26-11-2026, proef): pointing at it shows the
+  // cluster's card, with the question the cluster asks. The line is built by masthead.inline.ts,
+  // perhaps after this runs, so it is reached through the document
+  let headLink: HTMLAnchorElement | null = null
+  const headOver = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest?.("#page-head a.cl") as HTMLAnchorElement | null
+    if (!a || a === headLink) return
+    headLink = a
+    mouseEnterHandler.call(a, e)
+  }
+  const headOut = (e: MouseEvent) => {
+    if (!headLink) return
+    const to = e.relatedTarget as Node | null
+    if (to && headLink.contains(to)) return
+    headLink = null
+    clearActivePopover()
+  }
+  document.addEventListener("mouseover", headOver)
+  document.addEventListener("mouseout", headOut)
+  window.addCleanup(() => {
+    document.removeEventListener("mouseover", headOver)
+    document.removeEventListener("mouseout", headOut)
+  })
   for (const link of links) {
     link.addEventListener("mouseenter", mouseEnterHandler)
     link.addEventListener("mouseleave", clearActivePopover)

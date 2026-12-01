@@ -65,6 +65,13 @@ export const CrawlLinks: QuartzTransformerPlugin<Partial<Options>> = (userOpts) 
               if (["Literal meaning", "Origin", "The Appeal", "The Friction", "Why This Matters"].includes(part)) {
                 p.properties = { ...(p.properties ?? {}), id: part.toLowerCase().replace(/\s+/g, "-") }
               }
+              // the label in the voice of SEMANTIC FIELD: red small capitals (01-12-2026, Marieke
+              // chose B), so a part is found at a glance and not taken for a link
+              if (
+                ["Literal meaning", "Origin", "The Appeal", "The Friction", "Why This Matters", "Related terms"].includes(part)
+              ) {
+                first.properties = { ...(first.properties ?? {}), className: ["sec-label"] }
+              }
               const into = label.startsWith("Related terms")
                 ? relatedAnchors
                 : label.startsWith("In the text")

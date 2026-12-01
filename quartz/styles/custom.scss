@@ -977,3 +977,14 @@ html.has-head #page-head.on {
 .nt-strip .nt-name{font-weight:700;font-size:.76rem;line-height:1.2;padding:6px 5px 0;hyphens:manual;overflow-wrap:normal}
 .nt-strip a.nt-tile:hover .nt-name{color:var(--han-red)}
 .nt-strip .nt-by{font-size:.7rem;color:#6b6b6b;line-height:1.3;padding:2px 6px 8px}
+
+// the parts of an entry (Literal meaning, Origin, The Appeal, The Friction, Why This Matters,
+// Related terms): red small capitals, the same voice as SEMANTIC FIELD (01-12-2026, Marieke
+// chose B over red bold, which looked like a link); the class is set in links.ts
+article strong.sec-label {
+  // base.scss sets every p > strong to --dark from deep inside .page
+  color: var(--han-red) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.82em;
+}

@@ -32,6 +32,16 @@
       flex-wrap: wrap;
     }
 
+    // which cluster the term belongs to, and its question (01-12-2026)
+    & > .graph-cluster {
+      margin: 0;
+      padding: 0.35em 1em;
+      font-size: 0.8em;
+      line-height: 1.5;
+      color: var(--darkgray);
+      border-bottom: 1px solid var(--lightgray);
+    }
+
     & > .graph-outer {
       margin: 0;
       padding: 0 0.6em;
@@ -39,7 +49,37 @@
 
     & > .graph-help {
       margin: 0;
-      padding: 0.25em 0.8em 0.35em;
+      padding: 0.25em 1em 0.35em;
+      font-size: 0.8em;
+      color: var(--darkgray);
+      text-align: left;
+      border-bottom: 1px solid var(--lightgray);
+
+      // a plain block, left: Safari placed the list-item with width fit-content on the right
+      summary {
+        display: block;
+        list-style: none;
+        cursor: pointer;
+        width: auto;
+        margin: 0;
+        text-align: left;
+        &::-webkit-details-marker {
+          display: none;
+        }
+        &::after {
+          content: " ▾";
+        }
+        &:hover {
+          color: var(--secondary);
+        }
+      }
+      &[open] summary::after {
+        content: " ▴";
+      }
+      p {
+        margin: 0.4em 0;
+        line-height: 1.5;
+      }
     }
 
     // followed by the landscape block: the two join into one card

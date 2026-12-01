@@ -400,7 +400,7 @@ document.addEventListener("nav", () => {
   if (!article) return
   sourcesBlock(article as HTMLElement)
   for (const p of article.querySelectorAll<HTMLElement>("p")) {
-    if (p.closest(".src-panel, .note-panel, .rt-panel, .graph-story, li, section[data-footnotes]")) continue
+    if (p.closest(".src-panel, .note-panel, .rt-panel, .graph-story, .semantic-slot, li, section[data-footnotes]")) continue
     const first = (p.querySelector("strong")?.textContent ?? "").trim()
     if (p.classList.contains("rt-line") || first.startsWith("In the text") || first.startsWith("Related terms") || first.startsWith("Read more")) continue
     setup(p)

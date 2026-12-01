@@ -1,0 +1,61 @@
+// the drawing above the semantic field: same size as it had in the text (max 380 px high,
+// centred), the credit small and italic under it; lower on a phone, so the text is not pushed away
+figure.entry-drawing {
+  margin: 0.6rem 0 0.4rem;
+  padding: 0;
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 380px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  figcaption {
+    margin-top: 0.35em;
+    text-align: center;
+    font-size: 0.8em;
+    font-style: italic;
+    color: var(--darkgray);
+  }
+
+  @media (max-width: 800px) {
+    img {
+      max-height: min(380px, 45vh);
+    }
+  }
+}
+
+// the date line just above Literal meaning, left like the text it belongs to (01-12-2026,
+// Marieke: "second version mag links uitgelijnd worden en meer boven literal meaning")
+.center:has(figure.entry-drawing) .content-meta,
+.center:has(.entry-hook) .content-meta {
+  font-size: 0.85em;
+  margin-bottom: 0.3rem;
+}
+
+// the opening question, centred and larger than the text (26-11-2026, Marieke: "mag wel iets
+// meer aandacht", "in het midden uitgelijnd"); since 01-12 the head of the page, in the first
+// line, where the date line stood, level with the menu and the backlinks
+.entry-hook {
+  margin: 0 auto 0.6rem;
+  max-width: 34em;
+  text-align: center;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--dark);
+}
+
+// the hook now stands under the drawing, so the same paragraph at the top of the text goes
+// (it stays in the page for the preview card, which reads it from there)
+.center:has(.entry-hook) article > p:first-child:has(> em > strong) {
+  display: none;
+}
+
+// the preview on hover already shows the small drawing at the top
+.popover figure.entry-drawing,
+.popover .entry-hook {
+  display: none;
+}

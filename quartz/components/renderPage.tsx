@@ -274,9 +274,13 @@ export function renderPage(
                   ))}
                 </Header>
                 <div class="popover-hint">
-                  {beforeBody.map((BodyComponent) => (
-                    <BodyComponent {...componentData} />
-                  ))}
+                  {beforeBody.map((BodyComponent) =>
+                    (BodyComponent as unknown as { inText?: boolean }).inText ? (
+                      <div id="field-slot"></div>
+                    ) : (
+                      <BodyComponent {...componentData} />
+                    ),
+                  )}
                 </div>
               </div>
               <Content {...componentData} />
@@ -298,5 +302,24 @@ export function renderPage(
     </html>
   )
 
-  return "<!DOCTYPE html>\n" + render(doc)
+  // the semantic field after the Literal meaning paragraph (01-12-2026, FieldGroup.tsx); a page
+  // without one keeps it where the layout puts it
+  let html = render(doc)
+  const fieldComps = beforeBody.filter((c) => (c as unknown as { inText?: boolean }).inText)
+  if (fieldComps.length) {
+    const fieldHtml = fieldComps.map((C) => render(<C {...componentData} />)).join("")
+    const slot = '<div id="field-slot"></div>'
+    const art = html.indexOf("<article")
+    // the label may carry a class (sec-label, links.ts)
+    const lmMatch = art >= 0 ? /<strong[^>]*>Literal meaning:<\/strong>/.exec(html.slice(art)) : null
+    const lm = lmMatch ? art + lmMatch.index : -1
+    const end = lm >= 0 ? html.indexOf("</p>", lm) : -1
+    if (end >= 0) {
+      html = html.slice(0, end + 4) + fieldHtml + html.slice(end + 4)
+      html = html.replace(slot, "")
+    } else {
+      html = html.replace(slot, fieldHtml)
+    }
+  }
+  return "<!DOCTYPE html>\n" + html
 }

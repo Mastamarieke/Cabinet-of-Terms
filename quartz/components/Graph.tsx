@@ -4,6 +4,7 @@ import script from "./scripts/graph.inline"
 import style from "./styles/graph.scss"
 import { i18n } from "../i18n"
 import { classNames } from "../util/lang"
+import { FullSlug, resolveRelative } from "../util/path"
 
 export interface D3Config {
   drag: boolean
@@ -82,6 +83,22 @@ export default ((opts?: Partial<GraphOptions>) => {
         ? "related terms, backlinks and sources"
         : "related terms and backlinks"
       : "terms"
+    // which cluster the term belongs to, with the cluster's question where its About page
+    // carries one in the frontmatter (01-12-2026, Marieke: "moeten we dan geen link of meer
+    // uitleg geven van het cluster?")
+    const clusterName = term && typeof fm?.cluster === "string" ? (fm.cluster as string) : undefined
+    const clusterPage = clusterName
+      ? allFiles.find((f) => {
+          const p = (f.slug ?? "").split("/")
+          return (
+            p[0] === "Cabinet-of-Digital-Terms" &&
+            p.length === 3 &&
+            p[2] === "index" &&
+            (f.frontmatter as Record<string, unknown> | undefined)?.title === clusterName
+          )
+        })
+      : undefined
+    const clusterQuestion = (clusterPage?.frontmatter as Record<string, unknown> | undefined)?.question
     const localGraph = { ...defaultOptions.localGraph, ...opts?.localGraph }
     const globalGraph = { ...defaultOptions.globalGraph, ...opts?.globalGraph }
     return (
@@ -90,12 +107,47 @@ export default ((opts?: Partial<GraphOptions>) => {
           <h3 class="graph-title">
             <span class="graph-title-name">Semantic field</span>
             <span class="graph-title-rest">
-              {" "}
-              — the map of <strong>{possessive}</strong> {shown} (the graph)
+              {term && clusterPage ? (
+                <> — the map of <strong>{possessive}</strong> {shown}</>
+              ) : (
+                <> — the map of <strong>{possessive}</strong> {shown} (the graph)</>
+              )}
             </span>
           </h3>
         ) : (
           <h3>{i18n(cfg.locale).components.graph.title}</h3>
+        )}
+        {term && clusterPage && (
+          <p class="graph-cluster">
+            <em>
+              {term} belongs to{" "}
+              <a class="internal" href={resolveRelative(fileData.slug as FullSlug, clusterPage.slug as FullSlug)}>
+                {clusterName}
+              </a>
+              {typeof clusterQuestion === "string"
+                ? `: ${clusterQuestion.charAt(0).toLowerCase()}${clusterQuestion.slice(1)}`
+                : "."}
+            </em>
+          </p>
+        )}
+        {term && (
+          // how to read the map, folded (26-11-2026, proef): the colours are clusters, each a
+          // group of words around one question; the legend beside the map names the lines
+          <details class="graph-help">
+            <summary>How to read this map</summary>
+            <p>
+              <strong>{term}</strong> sits in the middle. Around it, on a ring, are the terms it is
+              connected to. Each colour is a cluster, a group of words around one question, and the
+              arc along the edge names it; click a name on the edge to read that question.
+              {hasSources ? " The books are the sources this entry is built on." : ""}
+            </p>
+            <p>
+              Click a term to open its entry. Sources, Cluster and Backlinks show or hide those
+              parts of the map. The magnifier makes it larger, with a key beside it that says what
+              each kind of line means: whether the two entries discuss each other, only one of them
+              does, or the link stands only in Related terms.
+            </p>
+          </details>
         )}
         <div class="graph-outer">
           <div class="graph-container" data-cfg={JSON.stringify(localGraph)}></div>

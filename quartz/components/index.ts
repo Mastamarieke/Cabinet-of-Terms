@@ -24,6 +24,8 @@ import AboutPages from "./AboutPages"
 import RelatedTerms from "./RelatedTerms"
 import Citations from "./Citations"
 import EntryImage from "./EntryImage"
+import EntryDrawing, { EntryHook } from "./EntryDrawing"
+import FieldGroup from "./FieldGroup"
 import Backlinks from "./Backlinks"
 import Search from "./Search"
 import Footer from "./Footer"
@@ -61,6 +63,9 @@ export {
   RelatedTerms,
   Citations,
   EntryImage,
+  EntryDrawing,
+  EntryHook,
+  FieldGroup,
   Backlinks,
   Search,
   Footer,

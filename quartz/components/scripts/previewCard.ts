@@ -72,15 +72,26 @@ export function previewCard(html: Document, url: URL, inner: HTMLElement): boole
         (el.textContent ?? "").trim().startsWith("The question this cluster asks"),
       )
     : undefined
-  if (article && question) {
+  // since 01-12-2026 (Gender & Identity first) a cluster page can open like an entry, with a
+  // situation and then its question in one bold italic paragraph; the card takes the question
+  const paras = article ? [...article.querySelectorAll(":scope > p")] : []
+  const opening = paras.find((el) => el.querySelector(":scope > em > strong")) ?? null
+  const isCluster =
+    !!article &&
+    [...article.querySelectorAll(":scope > h2")].some((h) =>
+      (h.textContent ?? "").trim().startsWith("Terms in this cluster"),
+    )
+  const openingQuestion =
+    isCluster && opening ? ((opening.textContent ?? "").match(/[^.?!]*\?\s*$/)?.[0] ?? "").trim() : ""
+  if (article && (question || openingQuestion)) {
     const card = document.createElement("div")
     card.className = "term-preview cluster-preview"
     const crumbs = pathOnly(html.querySelector("nav.breadcrumb-container"))
     const title = html.querySelector("h1.article-title")
-    const paras = [...article.querySelectorAll(":scope > p")]
-    const opening = paras.find((el) => el.querySelector(":scope > em > strong")) ?? null
     const what = paras.find((el) => el !== opening && el !== question) ?? null
-    const q = (question.textContent ?? "").replace(/^\s*The question this cluster asks:\s*/, "").trim()
+    const q = question
+      ? (question.textContent ?? "").replace(/^\s*The question this cluster asks:\s*/, "").trim()
+      : openingQuestion
     const ask = document.createElement("p")
     ask.innerHTML = `<em><strong></strong></em>`
     ask.querySelector("strong")!.textContent = q.charAt(0).toUpperCase() + q.slice(1)

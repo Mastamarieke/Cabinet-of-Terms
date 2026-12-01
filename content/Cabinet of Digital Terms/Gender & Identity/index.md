@@ -1,12 +1,11 @@
 ---
 title: "Gender & Identity"
+question: "What happens when gender and identity become a market?"
 ---
 
-***Somewhere online, attractiveness is being turned into a number. And that number is being used to rank people.***
+***Somewhere online, a face becomes a score, a man becomes an alpha or a sigma, and a wife becomes an aesthetic. What happens when gender and identity become a market?***
 
-This cluster maps the vocabulary of the manosphere and its adjacent spaces — communities that distribute normative gender hierarchies as personal philosophy. These terms did not emerge from nowhere. They are the product of specific platforms, specific algorithms, and specific grievances that the internet learned to amplify.
-
-The question this cluster asks: what happens when gender becomes a market?
+The words of the manosphere and the spaces around it. Here ideas about how men and women should be are handed on as personal advice: how to look, how to date, how to earn. Most of them come from forums, podcasts and short videos, and they spread because platforms show more of what people react to. Some carry politics as well: NPC began as a right-wing meme before the US elections of 2018, and since 2025 the womanosphere also names a conservative media world for young women. Those debates continue in [[Culture Wars and Political Language]].
 
 ---
 
