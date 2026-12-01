@@ -12,17 +12,17 @@ semantic_landscape: |
   In the graph **Stay-at-home Girlfriend (SAHG)** sits in **Gender & Identity** beside **Tradwife**, the same deal with a wedding ring, and opposite **Provider**, the man who pays. **SMV** sets the terms and **Womanosphere** sells them. Across the graph lies **Highlight Reel**: the soft life on screen is the edited part. The women who walk out of such arrangements are the part not shown.
 ---
 
-***She cooks, packs his suitcase and films it. He pays for the trips. There is no ring.***
+***She films herself packing his suitcase and cooking his dinner, and he pays for the trips. If they split up tomorrow, what does she have?***
 
-**Literal meaning:** A **stay-at-home girlfriend** is a woman who does no paid work and keeps house for a boyfriend who supports her, without being married to him. The word is built on *stay-at-home mom* and *stay-at-home wife*; putting *girlfriend* in place of *wife* keeps the arrangement and drops the contract.
+**Literal meaning:** *Stay-at-home girlfriend* joins two phrases everyone knows. *Stay-at-home* is what we call a parent who does not go out to work in order to look after the children; a *girlfriend* is a partner you are not married to. Together they describe the housewife's day without the wedding: the work at home stays, the contract that comes with marriage does not. A **[[Stay-at-home Girlfriend (SAHG)|stay-at-home girlfriend]]** is a woman who has no paid job and keeps house for a boyfriend who pays for her life. Online it is shortened to *SAHG*.
 
 **Origin:** The hashtag grew on TikTok in 2022 and 2023. By October 2023 #stayathomegirlfriend had nearly 290 million views, with day-in-my-life videos of cooking, the gym and shopping ([[Secondary-SAHG|Thier, 2023]]). [[Sykes-SAHG-2024|Sykes (2024)]] traces the trend to the pandemic and to [[Tradwife]] ideology, as a romantic escape from the "double shift" of job and household.
 
-> Financial dependence without marriage — a relationship model that performs liberation from professional identity while reproducing economic dependency.
+> Financial dependence without marriage: a relationship model that performs liberation from professional identity while reproducing economic dependency.
 
 **The Appeal:** The trend answers real exhaustion: a generation that watched its mothers carry a job and a household, and was told to become a "girlboss" to survive. The videos present housework as calm, aesthetic self-care, the same calm a [[Cleanfluencer]] sells, with a link under every container. "I don't dream of labor," one caption reads. "I dream of living a soft, feminine life."
 
-**The Friction:** The aesthetic hides the economics. Marriage usually gives a dependent partner some legal protection; living together without it often gives little, so the girlfriend carries the risk of the [[Tradwife]] without her contract. [[Provider]] is the other half of the deal, and [[SMV (Sexual Market Value)]] its logic: her domestic work is her offer in exchange for his money. Sykes adds that the videos borrow the language of empowerment and "girlboss" culture they say they leave behind. Some women walk out: [[Hopner-SAHG-2026|Hopner and Sykes (2026)]] describe women leaving traditional arrangements after domestic violence, infidelity and unequal power. [[Womanosphere]] content spreads the model, usually without the legal risks.
+**The Friction:** Less than a wife would, and the videos do not show it. Marriage usually gives a dependent partner some legal protection; living together without it often gives little, so the girlfriend carries the risk of the [[Tradwife]] without her contract. [[Provider]] is the other half of the deal, and [[SMV (Sexual Market Value)]] its logic: her domestic work is her offer in exchange for his money. Sykes adds that the videos borrow the language of empowerment and "girlboss" culture they say they leave behind. Some women walk out: [[Hopner-SAHG-2026|Hopner and Sykes (2026)]] describe women leaving traditional arrangements after domestic violence, infidelity and unequal power. [[Womanosphere]] content spreads the model, usually without the legal risks.
 
 **Why This Matters:** **SAHG** makes visible the gap between lifestyle content and the economics underneath: the videos show freedom, the arrangement is dependency.
 
