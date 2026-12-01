@@ -46,8 +46,13 @@ export function previewCard(html: Document, url: URL, inner: HTMLElement): boole
     // werk/prototype-tekening-in-voorproefje.html): a small cut-out from static/drawings-small,
     // named after the drawing; if there is none yet, the drawing itself
     let banner: HTMLImageElement | null = null
-    const drawing = article.querySelector<HTMLImageElement>(":scope > p > img, :scope > img")
-    if (drawing && drawing.compareDocumentPosition(quote) & Node.DOCUMENT_POSITION_FOLLOWING) {
+    // the drawing in the text, or (since 01-12-2026) above it, in figure.entry-drawing
+    const inText = article.querySelector<HTMLImageElement>(":scope > p > img, :scope > img")
+    const drawing =
+      inText && inText.compareDocumentPosition(quote) & Node.DOCUMENT_POSITION_FOLLOWING
+        ? inText
+        : html.querySelector<HTMLImageElement>("figure.entry-drawing img")
+    if (drawing) {
       const full = drawing.src
       const name = full.split("/").pop()!.replace(/\.[a-z]+$/i, "")
       const root = full.split("/Cabinet-of-Digital-Terms/")[0]
