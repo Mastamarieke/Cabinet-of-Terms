@@ -18,6 +18,7 @@ import VaultMap from "./VaultMap"
 import AttentionChart from "./AttentionChart"
 import Outward from "./Outward"
 import Ticker from "./Ticker"
+import CardFinder from "./CardFinder"
 import Voice from "./Voice"
 import Masthead from "./Masthead"
 import AboutPages from "./AboutPages"
@@ -57,6 +58,7 @@ export {
   AttentionChart,
   Outward,
   Ticker,
+  CardFinder,
   Voice,
   Masthead,
   AboutPages,

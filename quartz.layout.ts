@@ -33,6 +33,9 @@ export const defaultContentPageLayout: PageLayout = {
     // Since 08-11-2026 one thin line right under the pink head, before the date line: returning
     // readers see the news at once, new readers read past it to the introduction
     Component.Ticker(),
+    // "Got a card? Type the term here." (02-12-2026): the QR code on the printed talk cards
+    // leads to the front page, so the way from a card to its entry starts at the top of it
+    Component.CardFinder(),
     // where an entry has a drawing (01-12-2026, Marieke): the opening question as the head of
     // the page, level with the menu, then the drawing, its credit, the date line, the field
     Component.EntryHook(),
