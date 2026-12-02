@@ -5,6 +5,8 @@ cluster: Gender & Identity
 analytical_layer: mechanism
 status: publieksversie
 version: V3
+entry_image: rizz.jpg
+entry_image_caption: "By Narrative Typographer Anne-Marie Bruinsma"
 analysis_version: pending
 semantic_landscape: |
   The word peaked in June 2023 with a man saying he had none of it. Tom Holland, who was dating Zendaya, told an interviewer he had "no rizz whatsoever", and the internet argued about whether that was true. Oxford counted the moment in its corpus and made *rizz* its Word of the Year.

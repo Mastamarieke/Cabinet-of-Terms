@@ -5,6 +5,8 @@ cluster: Gender & Identity
 analytical_layer: mechanism
 status: publieksversie
 version: V3
+entry_image: provider.jpg
+entry_image_caption: "By Narrative Typographer Anne-Marie Bruinsma"
 analysis_version: pending
 semantic_landscape: |
   In American marriages there is a cliff at exactly half. Couples in which the wife earns slightly less than her husband are common; couples in which she earns slightly more are suddenly much rarer. The economists who found it read it as a norm: a man should earn more.

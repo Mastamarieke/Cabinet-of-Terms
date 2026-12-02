@@ -4,6 +4,8 @@ cluster: Behaviour & Relationships
 analytical_layer: consequence
 status: publieksversie
 version: V2
+entry_image: phantom-vibration-syndrome.jpg
+entry_image_caption: "By Narrative Typographer Marieke de Vogel"
 analysis_version: pending
 ---
 

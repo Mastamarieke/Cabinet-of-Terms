@@ -4,6 +4,8 @@ cluster: Counter-Movements
 analytical_layer: reaction
 status: publieksversie
 version: V1
+entry_image: irl.jpg
+entry_image_caption: "By Narrative Typographer Marieke de Vogel"
 analysis_version: pending
 ---
 

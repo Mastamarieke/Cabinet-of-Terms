@@ -5,6 +5,8 @@ cluster: Gender & Identity
 analytical_layer: mechanism
 status: publieksversie
 version: V4
+entry_image: alpha-male.jpg
+entry_image_caption: "By Narrative Typographer Anne-Marie Bruinsma"
 analysis_version: pending
 semantic_landscape: |
   In the wild, the wolf at the head of the pack is usually a mother or a father. L. David Mech, who made the *alpha* famous, learned this by watching free-living wolves after the idea had been formed in enclosures, and has spent decades saying so. In the graph the word never went back to the wolves. **Alpha Male** sits in **Gender & Identity**, where the hierarchy grew more letters and prices: **Sigma Male** claims to stand outside it, **High Value Man** and **Top 1% Man** put a value on the top, and **SMV** turns the ladder into a score.
