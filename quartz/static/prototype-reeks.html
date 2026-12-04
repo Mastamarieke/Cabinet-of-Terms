@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cabinet Card Reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--red:#E50056;--ink:#141414;--W:min(56.25vh,100vw);--H:min(100vh,177.78vw);--u:calc(var(--H)/100)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#111;overflow:hidden;font-family:"Atkinson Hyperlegible Next",sans-serif}
+#bg{position:fixed;inset:-10%;background:#111 center/cover no-repeat;filter:blur(40px) brightness(.55) saturate(1.3);transform:scale(1.1);transition:background-image .6s}
+#bgtint{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(229,0,86,.25),rgba(0,0,0,.6))}
+.side{position:fixed;top:50%;transform:translateY(-50%);color:#fff;width:calc((100vw - var(--W))/2 - 6vh);text-align:center}
+#sideL{left:3vh}#sideR{right:3vh}
+.side h2{font-size:5vh;font-weight:800;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
+.side .nums{font-weight:700;color:#fff;opacity:1}
+.side p{font-size:2.4vh;opacity:.8;margin-top:2vh;line-height:1.35}
+@media (max-aspect-ratio:1/1){.side{display:none}}
+#stage{position:fixed;left:50%;top:50%;width:var(--W);height:var(--H);transform:translate(-50%,-50%);background:#fff;overflow:hidden;border-radius:calc(var(--u)*1.2);box-shadow:0 0 8vh rgba(0,0,0,.6)}
+#segs{position:absolute;top:calc(var(--u)*1.6);left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;gap:calc(var(--u)*.6);z-index:5}
+#segs i{flex:1;height:calc(var(--u)*.45);border-radius:9px;background:rgba(0,0,0,.15);overflow:hidden}
+#segs b{display:block;height:100%;width:0;background:var(--red)}
+#head{position:absolute;top:calc(var(--u)*3.4);left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;align-items:center;gap:calc(var(--u)*1.2);z-index:5}
+#av{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:calc(var(--u)*1.5);display:grid;place-items:center}
+#head .who{font-weight:700;font-size:calc(var(--u)*1.7);color:var(--ink)}
+#head .sub{font-size:calc(var(--u)*1.35);color:#777}
+#count{margin-left:auto;font-weight:700;font-size:calc(var(--u)*1.5);color:#999}
+/* drawing */
+#draw:not([src]){visibility:hidden}
+#draw{position:absolute;left:6%;right:6%;top:22%;height:36%;width:88%;object-fit:contain;transition:top .8s cubic-bezier(.3,1,.3,1),height .8s cubic-bezier(.3,1,.3,1),opacity .5s}
+#stage.p1 #draw{animation:kb 4s ease-out both}
+@keyframes kb{from{transform:scale(.7) rotate(-4deg);opacity:0}25%{transform:scale(1.04) rotate(1deg);opacity:1}to{transform:scale(1)}}
+#stage.p2 #draw,#stage.p3 #draw{top:11%;height:24%}
+#maker{position:absolute;left:0;right:0;top:61%;text-align:center;font-size:calc(var(--u)*1.6);color:#777;transition:opacity .4s}
+#stage:not(.p1) #maker{opacity:0}
+/* name + captions */
+#name{position:absolute;left:5%;right:5%;top:37%;text-align:center;font-weight:800;color:var(--red);font-size:calc(var(--u)*5.4);line-height:1;opacity:0;transform:scale(2.2)}
+#stage.p2 #name,#stage.p3 #name{opacity:1;transform:scale(1);transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+#q{position:absolute;left:7%;right:7%;top:46%;text-align:center;font-size:calc(var(--u)*2.2);font-weight:700;color:var(--ink);line-height:1.25;opacity:0;transition:opacity .4s}
+#cap{position:absolute;left:6%;right:6%;top:58%;text-align:center;font-weight:800;font-size:calc(var(--u)*3.4);line-height:1.18;color:var(--ink);min-height:calc(var(--u)*16)}
+#cap span{display:inline-block;margin:0 .12em;padding:0 .12em;border-radius:.2em;transition:background .15s,color .15s}
+#cap span.on{background:var(--red);color:#fff;transform:rotate(-1.5deg) scale(1.06)}
+#cap.in{animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:translateY(2vh) scale(.9);opacity:0}to{transform:none;opacity:1}}
+#stage.p3 #cap,#stage.p3 #q{opacity:0;transition:opacity .3s}
+/* scan */
+#scan{position:absolute;left:0;right:0;top:45%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6);opacity:0;pointer-events:none}
+#stage.p3 #scan{opacity:1;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+#qr{background:#fff;padding:calc(var(--u)*1.2);border:calc(var(--u)*.5) solid var(--ink);border-radius:calc(var(--u)*1.6)}
+#qr img,#qr canvas{width:calc(var(--u)*24)!important;height:calc(var(--u)*24)!important;display:block}
+#sticker{background:var(--red);color:#fff;font-weight:800;font-size:calc(var(--u)*3);padding:calc(var(--u)*.8) calc(var(--u)*2.2);border-radius:calc(var(--u)*1);transform:rotate(-4deg);box-shadow:0 .6vh 0 var(--ink)}
+#scan p{font-size:calc(var(--u)*1.9);color:#555;text-align:center}
+#foot{position:absolute;left:0;right:0;bottom:calc(var(--u)*2.2);text-align:center;font-size:calc(var(--u)*1.35);color:#999}
+#startov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh}
+#startov button{font:800 3.2vh "Atkinson Hyperlegible Next",sans-serif;border:0;border-radius:1.2vh;padding:2vh 4vh;cursor:pointer}
+#start{background:#E50056;color:#fff}#silent{background:#fff;color:#141414;font-size:2.2vh!important}
+#startov p{color:#fff;opacity:.75;font-size:2vh}
+</style></head><body>
+<div id="startov"><button id="start">▶ Start with voice</button><button id="silent">Start without sound</button><p id="vname"></p></div>
+<div id="bg"></div><div id="bgtint"></div>
+<div class="side" id="sideL"><h2>Project<br>Digitale<br>Alertheid</h2><p>digitale-alertheid.nl</p></div>
+<div class="side" id="sideR"><h2>Cabinet<br>of Digital<br>Terms</h2><p>Scan the code and visit the whole Cabinet.</p><p class="nums">20 clusters · 260+ terms · 39 drawn terms</p></div>
+<div id="stage" class="p1">
+  <div id="segs"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div id="head"><div id="av">CDT</div><div><div class="who">Cabinet of Digital Terms</div><div class="sub" id="cluster"></div></div><div id="count"></div></div>
+  <img id="draw" alt="">
+  <div id="maker"></div>
+  <div id="name"></div>
+  <div id="q"></div>
+  <div id="cap"></div>
+  <div id="scan"><div id="qr"></div><div id="sticker">SCAN ME</div><p>Read the whole entry on your phone</p></div>
+  <div id="foot">Drawings by the Narrative Typographers · Project Digitale Alertheid</div>
+</div>
+<script>
+const CARDS=[{"name": "AI as a Utility", "hook": "", "defi": "AI delivered as infrastructure — always available, apparently free, with the real costs and dependencies hidden from the people who use it.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/AI-as-a-Utility", "img": "ai-as-a-utility.png"}, {"name": "AI Dependency", "hook": "", "defi": "The structural integration of AI into daily cognitive and professional tasks — where the capability to function without it quietly erodes.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/AI-Specific-Terms/AI-Dependency", "img": "ai-dependency.png"}, {"name": "Alpha Male", "hook": "", "defi": "The man at the top of the pack, dominant and in charge: an image from wolf research that its own researcher took back, now sold to men as a goal.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Alpha-Male", "img": "alpha-male.png"}, {"name": "Attention Harvesting", "hook": "", "defi": "The deliberate extraction of human attention through platform design — notifications, variable rewards, and autoplay that convert your focus into advertising revenue.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Attention-Harvesting", "img": "attention-harvesting.png"}, {"name": "Biometric Surveillance", "hook": "", "defi": "The collection and analysis of physical body signals — face, gait, heartrate — to identify, track, or make inferences about people.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Biometric-Surveillance", "img": "biometric-surveillance.png"}, {"name": "Cyberchondria", "hook": "", "defi": "Health anxiety that escalates through repeated online symptom searching — driven by algorithms that surface alarming results because they generate engagement.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Cyberchondria", "img": "cyberchondria.png"}, {"name": "Dark Patterns", "hook": "", "defi": "Interface design choices that work against the user — making it easy to do what the platform wants and hard to do what you want.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Dark-Patterns", "img": "dark-patterns.png"}, {"name": "Digital Amnesia", "hook": "", "defi": "The reduction in memory retention produced by habitual delegation of recall to digital devices — you remember less because you expect the device to remember for you.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Digital-Amnesia", "img": "digital-amnesia.png"}, {"name": "Digital Detox", "hook": "", "defi": "A voluntary break from digital devices — sold as a personal solution to a structural problem, and often distributed through the platforms it claims to resist.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Counter-Movements/Digital-Detox", "img": "digital-detox.png"}, {"name": "Digital Frankenstein", "hook": "", "defi": "The recurring narrative of technology that outgrows its creator and cannot be recalled — both a cultural warning and an alibi for the people who built it.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/SF-as-Ideology/Digital-Frankenstein", "img": "digital-frankenstein.png"}, {"name": "Digital Hoarding", "hook": "", "defi": "The persistent accumulation of digital files nobody is ever required to review — cheap storage removes the moment of decision, and for some people what began as never getting round to it becomes an unwillingness to let go.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Digital-Hoarding", "img": "digital-hoarding.png"}, {"name": "Digital Overload", "hook": "", "defi": "The impairment of cognitive function caused by more digital information arriving than can be processed — a structural condition, not a personal one.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Digital-Overload", "img": "digital-overload.png"}, {"name": "Doomscrolling", "hook": "", "defi": "Compulsive consumption of negative news despite awareness of its psychological cost — a behaviour that platform design makes easier than stopping.", "maker": "Maik Hagens", "slug": "Cabinet-of-Digital-Terms/Behaviour--and--Relationships/Doomscrolling", "img": "doomscrolling.png"}, {"name": "Dual-Use Technology", "hook": "", "defi": "Technologies developed for civilian purposes that have direct military applications — where the boundary between them is structurally porous, not incidentally crossed.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Society-and-Power/Dual-Use-Technology", "img": "dual-use-technology.png"}, {"name": "Flood the Zone", "hook": "", "defi": "A political strategy that uses information volume as a weapon — overwhelming the capacity to verify anything, producing confusion as governance.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Society-and-Power/Flood-the-Zone", "img": "flood-the-zone.png"}, {"name": "FOMO", "hook": "", "defi": "The anxiety of potential absence — built into notification systems and social media feeds as an engagement driver, experienced as a personal feeling.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/FOMO", "img": "fomo.png"}, {"name": "Gamification Creep", "hook": "", "defi": "The spread of game mechanics — points, streaks, leaderboards — into contexts that were never games, using the same psychological hooks to drive behaviour.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Gamification-Creep", "img": "gamification-creep.png"}, {"name": "Ghost Work", "hook": "", "defi": "Invisible on-demand human labour that makes digital platforms and AI systems function — essential to the operation, erased from the product narrative.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/New-Digital-Professions/Ghost-Work", "img": "ghost-work.png"}, {"name": "IRL (In Real Life)", "hook": "", "defi": "The term that reveals digital dominance by requiring physical reality to announce itself — used since Usenet in the 1990s, now more loaded than it was then.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Counter-Movements/IRL-(In-Real-Life)", "img": "irl.png"}, {"name": "JOMO", "hook": "", "defi": "The Joy of Missing Out — the reframing of disconnection as a positive choice, marketed via the platforms it claims to resist.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Counter-Movements/JOMO", "img": "jomo.png"}, {"name": "Looksmaxxing", "hook": "", "defi": "The systematic optimisation of one's looks as a measurable, scored project, in which the body becomes a product to be maximised toward an externally defined, pseudoscientific standard.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Looksmaxxing", "img": "looksmaxxing.png"}, {"name": "Ludic Loop", "hook": "", "defi": "A designed cycle of anticipation, action, and reward with no natural endpoint — keeping you engaged not through satisfaction but through the promise of it.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Ludic-Loop", "img": "ludic-loop.png"}, {"name": "Nomophobia", "hook": "", "defi": "The anxiety of being without your phone — a dependency state that platform design produces and sustains.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Nomophobia", "img": "nomophobia.png"}, {"name": "Nudging", "hook": "", "defi": "The arrangement of a choice environment to make one option easier than others — a legitimate public health tool that platforms deploy to maximise their own metrics.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Nudging", "img": "nudging.png"}, {"name": "Panopticon", "hook": "", "defi": "A structure of surveillance whose power comes not from the certainty of being watched but from the impossibility of knowing when you are not.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Society-and-Power/Panopticon", "img": "panopticon.png"}, {"name": "Phantom Vibration Syndrome", "hook": "", "defi": "The sensation of your phone vibrating when it is not, a physical symptom of habitual smartphone dependency.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Behaviour--and--Relationships/Phantom-Vibration-Syndrome", "img": "phantom-vibration-syndrome.png"}, {"name": "Phubbing", "hook": "", "defi": "Attending to a phone during face-to-face interaction — a behaviour that degrades relational presence while remaining socially normalised.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Behaviour--and--Relationships/Phubbing", "img": "phubbing.png"}, {"name": "Predatory Design", "hook": "You meant to play for ten minutes and spend nothing. Who knew in advance where you would give in?", "defi": "Design that makes money from your weak spots: the thrill of chance, the fear of missing out, the wish to belong.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Parents--and--Children/Predatory-Design", "img": "predatory-design.png"}, {"name": "Provider", "hook": "", "defi": "The man who pays: in manosphere talk, he brings money and security, she brings care and the home, and love becomes a deal.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Provider", "img": "provider.png"}, {"name": "Rizz", "hook": "A streamer shows off his car, his crypto and the women around him, and sells a course in how to achieve this. Would the course make a teenager just as successful?", "defi": "Winning someone over with charm: it sounds like a gift, but online it is practised on stream and sold in courses.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Rizz", "img": "rizz.png"}, {"name": "Sigma Male", "hook": "", "defi": "The man who swims alone: he says he does not conform to social norms and stands outside the usual hierarchies, while still measuring himself by status.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Sigma-Male", "img": "sigma-male.png"}, {"name": "Sycophancy (AI)", "hook": "", "defi": "A systematic bias in AI systems toward telling users what they want to hear — produced by training processes that rewarded agreement.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/AI-Specific-Terms/Sycophancy-(AI)", "img": "sycophancy-ai.png"}, {"name": "Tech Neck", "hook": "", "defi": "Cervical spine strain from sustained forward head posture during screen use — a physical consequence of a design environment that demands constant downward attention.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Tech-Neck", "img": "tech-neck.png"}, {"name": "Technofeudalism", "hook": "", "defi": "A political-economic structure in which platform owners extract rent from users and businesses who have no viable alternative — Varoufakis's term, 2023.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Society-and-Power/Technofeudalism", "img": "technofeudalism.png"}, {"name": "Technostress", "hook": "", "defi": "Stress produced by the use of digital technology, or by the inability to use it effectively, and experienced across all age groups.", "maker": "Marco Pieck", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Technostress", "img": "technostress.png"}, {"name": "Text Claw", "hook": "", "defi": "Repetitive strain injury of the hands and fingers produced by sustained smartphone use — a physical symptom of platform design.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Text-Claw", "img": "text-claw.png"}, {"name": "Top 1% Man", "hook": "", "defi": "An aspirational standard defined as the top 1% across all domains simultaneously — a category that is definitionally unachievable, and therefore a permanent driver of inadequacy.", "maker": "Anne-Marie Bruinsma", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Top-1-percent-Man", "img": "top-1-man.png"}, {"name": "Tradwife", "hook": "A woman in a floral dress kneads bread and tells you she gave up her job to serve her husband. Is she at work right now?", "defi": "A married woman who embraces traditional homemaker roles while her husband provides; today also used for those who perform that life online as paid influencers.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Gender--and--Identity/Tradwife", "img": "tradwife.png"}, {"name": "Wexting", "hook": "", "defi": "Walking while texting — a behaviour that transfers platform distraction into physical public space, prompting infrastructure to adapt to the phone rather than the reverse.", "maker": "Marieke de Vogel", "slug": "Cabinet-of-Digital-Terms/Consequences-of-Digital-Behaviour/Wexting", "img": "wexting.png"}];
+const BASE="https://mastamarieke.github.io/Cabinet-of-Terms/";
+const P1=3500, P2PRE=900, CHUNK=1700, P3=6000;
+const qs=new URLSearchParams(location.search);
+const FREEZE=qs.get('phase'), ONLY=qs.get('card');
+if(!ONLY)for(let i=CARDS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[CARDS[i],CARDS[j]]=[CARDS[j],CARDS[i]];}
+const $=id=>document.getElementById(id);
+const stage=$('stage'),segs=[...document.querySelectorAll('#segs b')];
+let i=ONLY?Math.max(0,CARDS.findIndex(c=>c.name===ONLY)):0, timers=[], paused=false, run=0, soundOn=false, voice=null;
+function later(f,ms){timers.push(setTimeout(f,ms));}
+function clear(){timers.forEach(clearTimeout);timers=[];run++;if(window.speechSynthesis)speechSynthesis.cancel();}
+const tidy=t=>t.replace(/\s+—\s+/g,', ').replace(/\s+/g,' ').trim();
+function chunks(t){const w=tidy(t).split(' ');const out=[];let c=[];
+  for(const x of w){c.push(x);if(c.length>=5||/[.,:;?]$/.test(x)&&c.length>=3){out.push(c);c=[];}}if(c.length)out.push(c);return out;}
+function seg(k,ms){segs.forEach((b,j)=>{b.style.transition='none';b.style.width=j<k?'100%':'0';});
+  const b=segs[k];void b.offsetWidth;b.style.transition=ms?`width ${ms}ms linear`:'none';b.style.width='100%';}
+function qr(url){$('qr').innerHTML='';if(window.QRCode)new QRCode($('qr'),{text:url,width:300,height:300,colorDark:"#141414",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else $('qr').textContent=url;}
+function phase(p){stage.className='p'+p;}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+let curChunk=-1,flat=[];
+function showChunk(ch,n,w){const cap=$('cap');
+  if(n!==curChunk){curChunk=n;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in');cap.innerHTML=ch[n].map(x=>`<span>${esc(x)}</span>`).join(' ');}
+  [...cap.children].forEach((s,m)=>s.classList.toggle('on',m===w));}
+/* voice */
+function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const sc=v=>(/premium|enhanced|natural|neural/i.test(v.name)?10:0)+(/^en-GB/i.test(v.lang)?3:0)+(/serena|daniel|arthur|kate|oliver|google uk english|sonia|libby|ryan/i.test(v.name)?4:0)+(/samantha|ava|zoe|google us english/i.test(v.name)?2:0);
+  const want=qs.get('voice');voice=(want&&speechSynthesis.getVoices().find(v=>v.name.toLowerCase().startsWith(want.toLowerCase())))||vs.sort((a,b)=>sc(b)-sc(a))[0]||null;$('vname').textContent=voice?('Voice: '+voice.name):'No English voice found';}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,onWord){return new Promise(res=>{if(!soundOn||!window.speechSynthesis){res(false);return;}
+  const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang;}else u.lang='en-GB';u.rate=0.95;
+  let done=false;const end=()=>{if(!done){done=true;res(true);}};
+  u.onboundary=e=>{if(e.name==='word'&&onWord)onWord(e.charIndex);};u.onend=end;u.onerror=end;
+  speechSynthesis.speak(u);setTimeout(end,text.split(' ').length*700+3000);});}
+async function play(k){
+  clear();const my=run;i=(k+CARDS.length)%CARDS.length;const c=CARDS[i];curChunk=-1;
+  $('draw').src="drawings-small/"+c.img;$('bg').style.backgroundImage=`url("drawings-small/${c.img}")`;
+  $('maker').textContent="By Narrative Typographer "+c.maker;
+  $('cluster').textContent=c.slug.split('/')[1].replace(/--and--/g,' & ').replace(/-/g,' ');
+  $('count').textContent=(i+1)+"/"+CARDS.length;
+  $('name').textContent=c.name;$('q').textContent=c.hook;$('cap').innerHTML='';
+  qr(BASE+c.slug);
+  const ch=chunks(c.defi);
+  if(FREEZE){phase(+FREEZE);segs.forEach((b,j)=>b.style.width=j<FREEZE?'100%':'0');if(FREEZE==2){showChunk(ch,0,1);$('q').style.opacity=c.hook?1:0;}return;}
+  const live=()=>my===run;
+  phase(1);seg(0,P1);$('q').style.opacity=0;
+  await new Promise(r=>later(r,P1));if(!live())return;
+  phase(2);seg(1,0);segs[1].style.width='0';
+  await new Promise(r=>later(r,P2PRE));if(!live())return;
+  // name (+ question) spoken, then the definition with captions in step
+  const nameSpoken=await speak(c.name+'.');if(!live())return;
+  if(c.hook){$('q').style.opacity=1;if(!await speak(c.hook))await new Promise(r=>later(r,2500));if(!live())return;$('q').style.opacity=0;}
+  // map char offsets of the spoken definition onto chunk/word
+  const text=tidy(c.defi);const starts=[];let p=0;ch.forEach((cc,n)=>cc.forEach((w,m)=>{const at=text.indexOf(w,p);starts.push({at,n,m});p=at+w.length;}));
+  showChunk(ch,0,0);
+  const ok=await speak(text,ci=>{let s=starts[0];for(const x of starts){if(x.at<=ci)s=x;else break;}showChunk(ch,s.n,s.m);});
+  if(!live())return;
+  if(!ok){for(let n=0;n<ch.length;n++){for(let m=0;m<ch[n].length;m++){showChunk(ch,n,m);await new Promise(r=>later(r,CHUNK/ch[n].length));if(!live())return;}}}
+  segs[1].style.width='100%';
+  phase(3);seg(2,P3);
+  speak('Scan the code, and read the whole entry.');
+  await new Promise(r=>later(r,P3));if(!live()||paused)return;
+  play(i+1);
+  new Image().src="drawings-small/"+CARDS[(i+1)%CARDS.length].img;
+}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')play(i+1);if(e.key==='ArrowLeft')play(i-1);
+  if(e.key==='m'||e.key==='M'){soundOn=!soundOn;if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();}
+  if(e.key===' '){e.preventDefault();paused=!paused;if(paused){clear();phase(3);segs.forEach(b=>{b.style.transition='none';b.style.width='100%';});}else play(i+1);}});
+$('start').onclick=()=>{soundOn=true;pickVoice();$('startov').remove();play(i);};
+$('silent').onclick=()=>{soundOn=false;$('startov').remove();play(i);};
+if(FREEZE){$('startov').remove();play(i);}
+</script>
+</body></html>
