@@ -146,7 +146,7 @@ A neighbouring term is discussed in the part of the entry that needs it, so the 
 
 **The game.** The cards of the game that IPO student Kay Freriks is developing are based on the Cabinet's terms and modelled on the card game Dark Stories: a puzzle on the front, what happened on the back. Cases from the cards come back into the entries, and the source behind a card is read first.
 
-Every revision also checks where the term reaches you and where it is decided, on <a class="orbit-open" href="https://mastamarieke.github.io/Cabinet-of-Terms/static/orbits-of-influence.html" data-src="static/orbits-of-influence.html">the orbit map</a>. In the third version the questions behind each part, and what they rest on, were sharpened. <a class="orbit-open" href="https://mastamarieke.github.io/Cabinet-of-Terms/static/grounding.html" data-src="static/grounding.html">How this is grounded</a>
+Every revision also checks where the term reaches you and where it is decided, on <a class="orbit-open" href="https://cabinet.digitale-alertheid.nl/static/orbits-of-influence.html" data-src="static/orbits-of-influence.html">the orbit map</a>. In the third version the questions behind each part, and what they rest on, were sharpened. <a class="orbit-open" href="https://cabinet.digitale-alertheid.nl/static/grounding.html" data-src="static/grounding.html">How this is grounded</a>
 
 </details>
 

@@ -49,7 +49,7 @@ months = [f"{y}-{m:02d}" for y in years for m in range(1, 13) if f"{y}-{m:02d}" 
 # alertheid.nl laten lopen?"). A URL would also satisfy Wikimedia; the address is kept because
 # OpenAlex wants a mailto.
 CONTACT = "info@digitale-alertheid.nl"
-UA = f"CabinetOfDigitalTerms/1.0 (+https://mastamarieke.github.io/Cabinet-of-Terms; {CONTACT})"
+UA = f"CabinetOfDigitalTerms/1.0 (+https://cabinet.digitale-alertheid.nl; {CONTACT})"
 LANGS = ["en", "nl", "de", "fr", "es"]
 NAMES = {"en": "English", "nl": "Dutch", "de": "German", "fr": "French", "es": "Spanish"}
 

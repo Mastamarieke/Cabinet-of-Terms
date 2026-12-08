@@ -27,7 +27,7 @@ import sys
 import time
 from datetime import date
 
-UA = "CabinetOfDigitalTerms/1.0 (+https://mastamarieke.github.io/Cabinet-of-Terms; info@digitale-alertheid.nl)"
+UA = "CabinetOfDigitalTerms/1.0 (+https://cabinet.digitale-alertheid.nl; info@digitale-alertheid.nl)"
 API = "https://api.gdeltproject.org/api/v2/doc/doc"
 WAIT = 6          # GDELT asks for one request every five seconds; six is politer than five
 TRIES = 6

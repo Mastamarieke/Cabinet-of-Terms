@@ -17,7 +17,7 @@ curve_open = curve.replace('<details class="graph-story attention"', '<details c
 top = ('<div class="kiosk-bar"><h1>Tradwife</h1><span class="listen">&#9654; de curve als geluid, 30 s <audio controls src="http://localhost:8080/static/kiosk-tradwife.m4a" style="vertical-align:middle;height:32px"></audio></span><span class="home">Terug naar de kaart</span></div>'
        '<div class="kiosk-top"><div class="kiosk-left">' + img + caption + quote + '</div><div class="kiosk-right">' + graph + '</div></div>'
        '<div class="kiosk-bottom">' + land_open + curve_open + '</div>'
-       '<div class="kiosk-foot"><span>Lees de hele entry thuis, met bronnen en Friction: mastamarieke.github.io/Cabinet-of-Terms</span><span class="qr">QR</span></div>')
+       '<div class="kiosk-foot"><span>Lees de hele entry thuis, met bronnen en Friction: cabinet.digitale-alertheid.nl</span><span class="qr">QR</span></div>')
 t = re.sub(r'(<div class="center"[^>]*>)', lambda m: m.group(1) + top, t, count=1)
 # the reading bar (voice) sits in the page header, which the kiosk hides: move it to the foot
 bar = re.search(r'<div class="voice-bar".*?</label></div>', t, re.S)

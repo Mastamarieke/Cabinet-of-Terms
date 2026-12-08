@@ -175,7 +175,7 @@ if (r) {
   if (item) { await move(item.x, item.y, 900); await hold(1200); await click(); await hold(5200) }
 }
 
-await ev(`(() => { for (const id of ["tour-cap", "tour-cur"]) { const x = document.getElementById(id); if (x) x.style.display = "none" } const e = document.createElement("div"); e.id = "tour-end"; e.innerHTML = "<b>Cabinet of Digital Terms</b><div>mastamarieke.github.io/Cabinet-of-Terms</div><small>Project Digitale Alertheid · HAN University of Applied Sciences</small>"; document.documentElement.appendChild(e); requestAnimationFrame(() => e.classList.add("on")) })()`)
+await ev(`(() => { for (const id of ["tour-cap", "tour-cur"]) { const x = document.getElementById(id); if (x) x.style.display = "none" } const e = document.createElement("div"); e.id = "tour-end"; e.innerHTML = "<b>Cabinet of Digital Terms</b><div>cabinet.digitale-alertheid.nl</div><small>Project Digitale Alertheid · HAN University of Applied Sciences</small>"; document.documentElement.appendChild(e); requestAnimationFrame(() => e.classList.add("on")) })()`)
 await hold(4500)
 await send("Page.stopScreencast")
 await hold(500)

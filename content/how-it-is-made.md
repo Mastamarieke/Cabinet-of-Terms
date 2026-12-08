@@ -147,7 +147,7 @@ The term drawn as an image by a designer, set above the definition, so the form 
 <div class="flipcard" tabindex="0" role="button" aria-pressed="false" aria-label="You, in orbits of influence: turn the card">
 <div class="flip-face flip-front">
 <img class="shot" src="beeld/homepage-orbits.jpg" alt="The clusters of the Cabinet on five orbits around a person at the centre, joined by coloured lines">
-<span class="flip-where">sketch · used in every revision since the third version</span><span class="flip-name">You, in orbits of influence</span><a class="orbit-open" href="https://mastamarieke.github.io/Cabinet-of-Terms/static/orbits-of-influence.html" data-src="static/orbits-of-influence.html">Open the orbits ↗</a><span class="flip-tools"><button type="button" class="flip-zoom" data-img="beeld/homepage-orbits.jpg" data-alt="The clusters of the Cabinet on five orbits around a person at the centre, joined by coloured lines" aria-label="Enlarge You, in orbits of influence">enlarge ⤢</button><span class="flip-turn">turn ↻</span></span>
+<span class="flip-where">sketch · used in every revision since the third version</span><span class="flip-name">You, in orbits of influence</span><a class="orbit-open" href="https://cabinet.digitale-alertheid.nl/static/orbits-of-influence.html" data-src="static/orbits-of-influence.html">Open the orbits ↗</a><span class="flip-tools"><button type="button" class="flip-zoom" data-img="beeld/homepage-orbits.jpg" data-alt="The clusters of the Cabinet on five orbits around a person at the centre, joined by coloured lines" aria-label="Enlarge You, in orbits of influence">enlarge ⤢</button><span class="flip-turn">turn ↻</span></span>
 </div>
 <div class="flip-face flip-back">
 
