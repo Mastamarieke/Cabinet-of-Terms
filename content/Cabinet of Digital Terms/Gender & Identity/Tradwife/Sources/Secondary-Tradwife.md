@@ -520,3 +520,57 @@ The source is the phenomenon itself: a tradwife presenting the life, not an anal
 
 - [[Tradwife]] — Literal meaning: the first sense of the word, in the words of a woman who claims it
 
+
+---
+
+## 26. Cultural transgressions and media contestation: a qualitative study of the tradwife trend in Dutch media
+
+**Author:** Guilherme Giolo (Erasmus University Rotterdam)
+**Year:** 2026 (online 22 September 2025)
+**Type:** Academic article, peer-reviewed, open access
+**Publisher:** Popular Communication, 24(4), 456–470
+**URL:** https://doi.org/10.1080/15405702.2025.2560859
+
+### What this source contributes
+
+A thematic analysis of 44 Dutch news and magazine articles about tradwives, January 2023 to December 2024 (NRC and ELLE five each, de Volkskrant four, De Telegraaf, Flair, Vogue, De Speld and others). Three ways of contesting the trend: "Return to the past" (19 articles), "Fantasy and amusement" (15) and "Female unawareness" (13). Giolo argues that tradwives "likely owe much of their visibility to the public criticism they attract" (p. 457), that critique which reduces the trend to gender roles lets the accounts say they are misread (p. 463), and that framing it as relatable or not serious can help ideas from the fringe become ordinary. He quotes Estee Williams answering a story in the Daily Mail: "We can be mocked or we can be followed, but traditional wifehood is coming back!" (p. 464). Read in full in a PDF supplied by the curator, 7 December 2026.
+
+### Related entries
+
+- [[Tradwife]] — The Friction: how warning against the trend helped it along
+
+---
+
+## 27. Why tradwives are fleeing the movement: 'I can't undo my past – but I can warn other women'
+
+**Author:** Lucy Knight
+**Year:** 2026
+**Type:** Journalism / feature with interviews
+**Publisher:** The Guardian, 4 November 2026
+**URL:** (to be added)
+
+### What this source contributes
+
+Interviews with former tradwives. Bernadine Barber (Bernadine Bluntly), who sold "RIP Feminism" T-shirts, left her husband and got a restraining order against him (he denies the abuse); in April 2026 she posted "What I got wrong about the trad movement", saying it had "become indistinguishable from the current wave of the red-pill manosphere" and "If my past content contributed to that, I am so genuinely sorry." Jennie Gage, 52, was not allowed to work or have a bank account, did the shopping with cash in an envelope, and was left with nothing after the divorce; her advice: "Have babies, get married, fall in love. But have a prenup, have a spousal trust, make sure that retirement's in your name." Tia Levings, 52, an early tradwife blogger who fled a violent husband: "Grief is a big part of it … You don't get those young years back." Also Lauren Southern, Seyward Darby and Hannah Neeleman's remark to New York magazine. Read in full in a PDF supplied by the curator, 7 December 2026.
+
+### Related entries
+
+- [[Tradwife]] — Origin: the women who turned away from the word; Why This Matters: what the life cost the women who lived it
+
+---
+
+## 28. 'Tradwives werden een magneet voor journalisten en tv-programma's'
+
+**Author:** Menno van den Bos, interview with Guilherme Giolo
+**Year:** 2026
+**Type:** Journalism / interview
+**Publisher:** NRC, 6 December 2026
+**URL:** (to be added)
+
+### What this source contributes
+
+An interview with the sociologist Guilherme Giolo about his research on online currents such as tradwives and the manosphere. Beyond his article (item 26), he says that TikTok's algorithm showed videos mocking or imitating tradwives far more often than videos by tradwives themselves, that a caption on a video of a tradwife feeding her chickens, "how much propaganda did it take to convince women this is oppression", became a popular meme, and that tradwives spread criticism from the mainstream media in their own posts. Read in full in a PDF supplied by the curator, 7 December 2026.
+
+### Related entries
+
+- [[Tradwife]] — The Friction: mockery keeps the subject in the feed
