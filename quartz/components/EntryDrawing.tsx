@@ -30,7 +30,7 @@ function textOf(node: any): string {
   return Array.isArray(node.children) ? node.children.map(textOf).join("") : ""
 }
 
-function findHook(tree: any): string | null {
+function findHookNode(tree: any): any | null {
   const top = (tree?.children ?? []).filter((c: any) => c.type === "element")
   const first = top[0]
   if (!first || first.tagName !== "p") return null
@@ -42,7 +42,19 @@ function findHook(tree: any): string | null {
     (c: any) => !(c.type === "text" && !String(c.value).trim()),
   )
   if (inner.length !== 1 || inner[0].tagName !== "strong") return null
-  return textOf(inner[0]).trim() || null
+  return textOf(inner[0]).trim() ? inner[0] : null
+}
+
+// the hook as plain text, except a flip word (Algospeak, 09-12-2026), which keeps its span so the
+// tap that turns it into the real word also works in the head of the page
+function hookParts(node: any): any[] {
+  return (node.children ?? []).map((c: any) => {
+    if (c.type === "text") return String(c.value ?? "")
+    const cls = c.properties?.className
+    const isFlip = c.tagName === "span" && (Array.isArray(cls) ? cls.includes("flip") : cls === "flip")
+    if (isFlip) return <span class="flip" data-real={String(c.properties?.dataReal ?? "")}>{textOf(c)}</span>
+    return textOf(c)
+  })
 }
 
 const EntryDrawing: QuartzComponent = ({ fileData, tree }: QuartzComponentProps) => {
@@ -88,12 +100,12 @@ EntryDrawing.css = style
 // question, with or without a drawing; an entry whose hook is still a statement keeps it in the
 // text until it is revised, so an old hook never stands large at the top.
 const EntryHookBlock: QuartzComponent = ({ tree }: QuartzComponentProps) => {
-  const hook = findHook(tree)
-  if (!hook || !hook.endsWith("?")) return null
+  const node = findHookNode(tree)
+  if (!node || !textOf(node).trim().endsWith("?")) return null
   return (
     <p class="entry-hook">
       <em>
-        <strong>{hook}</strong>
+        <strong>{hookParts(node)}</strong>
       </em>
     </p>
   )

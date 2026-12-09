@@ -430,6 +430,77 @@ function sourcesAnchors(article: HTMLElement) {
     document.getElementById(hash)?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })
 }
 
+// Flip words (Algospeak, 09-12-2026, from werk/prototypes/prototype-algospeak-omklap.html): a code word
+// in the text, <span class="flip" data-real="lesbian">le dollar bean</span>. A tap runs its letters
+// through random signs until the word the filter is meant to catch stands; a second tap turns it back.
+const SIGNS = "$3@4!0#%&*+=?<>/1|7x"
+function flipWords(root: ParentNode) {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
+  for (const span of root.querySelectorAll<HTMLElement>("span.flip[data-real]")) {
+    // once per page: a span the morph kept from the last page has lost its listeners with the old signal
+    const el = span as HTMLElement & { _flipSignal?: AbortSignal }
+    if (el._flipSignal === signal) continue
+    el._flipSignal = signal
+    if (!span.dataset.code) span.dataset.code = span.textContent ?? ""
+    const code = span.dataset.code
+    const real = span.dataset.real ?? ""
+    span.textContent = code
+    span.setAttribute("role", "button")
+    span.tabIndex = 0
+    span.setAttribute("aria-pressed", "false")
+    span.setAttribute("aria-label", `${code}, algospeak for ${real}`)
+    let loop = 0
+    const turn = () => {
+      const on = span.getAttribute("aria-pressed") !== "true"
+      span.setAttribute("aria-pressed", on ? "true" : "false")
+      const from = Array.from(span.textContent ?? "").length
+      const to = Array.from(on ? real : code)
+      cancelAnimationFrame(loop)
+      if (calm.matches) {
+        span.textContent = to.join("")
+        return
+      }
+      const dur = 380 + to.length * 28
+      const start = performance.now()
+      let prev = 0
+      const frame = (now: number) => {
+        const t = Math.min(1, (now - start) / dur)
+        // a new random sign about every 45 ms, so the eye can see them
+        if (now - prev > 45 || t === 1) {
+          prev = now
+          const len = Math.round(from + (to.length - from) * Math.min(1, t * 1.6))
+          span.textContent = ""
+          for (let i = 0; i < len; i++) {
+            const ch = to[i] ?? ""
+            const fixed = t >= 0.25 + 0.75 * (i / Math.max(1, to.length))
+            if ((fixed && ch) || ch === " ") span.append(ch)
+            else {
+              const r = document.createElement("span")
+              r.className = "flip-noise"
+              r.textContent = SIGNS.charAt(Math.floor(Math.random() * SIGNS.length))
+              span.append(r)
+            }
+          }
+        }
+        if (t < 1) loop = requestAnimationFrame(frame)
+        else span.textContent = to.join("")
+      }
+      loop = requestAnimationFrame(frame)
+    }
+    span.addEventListener("click", turn, { signal })
+    span.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          turn()
+        }
+      },
+      { signal },
+    )
+  }
+}
+
 document.addEventListener("nav", () => {
   const ctl = new AbortController()
   signal = ctl.signal
@@ -438,6 +509,8 @@ document.addEventListener("nav", () => {
   if (!article) return
   sourcesBlock(article as HTMLElement)
   sourcesAnchors(article as HTMLElement)
+  // the whole page: the hook can stand as the head, outside the article
+  flipWords(document)
   for (const p of article.querySelectorAll<HTMLElement>("p")) {
     if (p.closest(".src-panel, .note-panel, .rt-panel, .graph-story, .semantic-slot, li, section[data-footnotes]")) continue
     const first = (p.querySelector("strong")?.textContent ?? "").trim()
