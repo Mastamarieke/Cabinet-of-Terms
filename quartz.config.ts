@@ -12,8 +12,11 @@ const config: QuartzConfig = {
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,
+    // Umami Cloud, no cookies (09-12-2026); Plausible was the Quartz default and had no account
     analytics: {
-      provider: "plausible",
+      provider: "umami",
+      websiteId: "84ad61a3-f167-471f-81fa-2d57a49e05c7",
+      host: "https://cloud.umami.is",
     },
     locale: "en-US",
     baseUrl: "cabinet.digitale-alertheid.nl",
