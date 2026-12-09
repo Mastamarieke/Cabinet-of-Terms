@@ -74,7 +74,7 @@ function makePanel(p: HTMLElement) {
     if (c.phrase) {
       c.phrase.classList.add("sourced")
       // a phrase that opens a note or leads somewhere is marked before you point at it, so a
-      // phone shows where to tap (16-11-2026, variant D of werk/prototype-kaartje-volkskrant.html);
+      // phone shows where to tap (16-11-2026, variant D of werk/prototypes/prototype-kaartje-volkskrant.html);
       // a source phrase stays plain, its red asterisk is enough
       if (c.kind !== "star") c.phrase.classList.add("opens")
       c.phrase.addEventListener("click", () => c.button.click(), { signal })
@@ -354,7 +354,9 @@ function sourcesBlock(article: HTMLElement) {
     let shared = ""
     for (const li of [...part.list.querySelectorAll(":scope > li")]) {
       const links = li.querySelectorAll(":scope > a")
-      if (links.length > 1) {
+      // only a line of sources joined by " · " is split; a name followed by the link to its title
+      // stays one source (08-12-2026: Alpha Male counted 4 primaries for 2)
+      if (links.length > 1 && /\s·\s/.test(li.textContent ?? "")) {
         const tail = (li.lastChild?.textContent ?? "").match(/—\s*(.*)$/)
         if (tail) shared = tail[1].trim()
         links.forEach((a) => {
@@ -383,6 +385,20 @@ function sourcesBlock(article: HTMLElement) {
       note.textContent = shared
       d.append(note)
     }
+    // a way to the entry's Sources page, to the matching part (08-12-2026, Marieke): the summary
+    // only folds, so the link is its own line, at the top of the list (Marieke: "bovenaan");
+    // only for entries with a Sources map
+    const onPage = sourcesPage(items)
+    if (onPage && kind !== "plain") {
+      const more = document.createElement("p")
+      more.className = "sources-more"
+      const a = document.createElement("a")
+      a.href = `${onPage}#${kind}`
+      a.className = "internal"
+      a.textContent = `${kind === "primary" ? "Primary" : "Secondary"} sources on the Sources page →`
+      more.append(a)
+      d.append(more)
+    }
     const ul = document.createElement("ul")
     ul.append(...items)
     d.append(ul)
@@ -392,6 +408,28 @@ function sourcesBlock(article: HTMLElement) {
   head.replaceWith(block)
 }
 
+// the Sources page of this entry, from any link in the block that points into its Sources map
+function sourcesPage(items: HTMLElement[]): string | null {
+  for (const li of items)
+    for (const a of li.querySelectorAll<HTMLAnchorElement>("a.internal")) {
+      const i = a.href.indexOf("/Sources/")
+      if (i > -1) return a.href.slice(0, i + "/Sources/".length)
+    }
+  return null
+}
+
+// on a Sources page, "**Primary:**" and "**Secondary:**" get an anchor, so the link above can land there
+function sourcesAnchors(article: HTMLElement) {
+  for (const p of article.querySelectorAll<HTMLParagraphElement>(":scope > p")) {
+    const t = (p.querySelector(":scope > strong:first-child")?.textContent ?? "").trim()
+    const id = /^Primary:?$/i.test(t) ? "primary" : /^Secondary:?$/i.test(t) ? "secondary" : ""
+    if (id && !document.getElementById(id)) p.id = id
+  }
+  const hash = decodeURIComponent(location.hash.slice(1))
+  if (hash === "primary" || hash === "secondary")
+    document.getElementById(hash)?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })
+}
+
 document.addEventListener("nav", () => {
   const ctl = new AbortController()
   signal = ctl.signal
@@ -399,6 +437,7 @@ document.addEventListener("nav", () => {
   const article = document.querySelector("article")
   if (!article) return
   sourcesBlock(article as HTMLElement)
+  sourcesAnchors(article as HTMLElement)
   for (const p of article.querySelectorAll<HTMLElement>("p")) {
     if (p.closest(".src-panel, .note-panel, .rt-panel, .graph-story, .semantic-slot, li, section[data-footnotes]")) continue
     const first = (p.querySelector("strong")?.textContent ?? "").trim()

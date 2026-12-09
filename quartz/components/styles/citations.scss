@@ -253,6 +253,16 @@
     font-size: 0.88em;
     color: var(--darkgray);
   }
+
+  // the way to the Sources page, at the top of each list (08-12-2026)
+  .sources-more {
+    margin: 0.3em 0 0;
+    font-size: 0.85em;
+    a {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+  }
 }
 
 // In the text: kept in the file for the checks, not shown to the reader (11-10)
