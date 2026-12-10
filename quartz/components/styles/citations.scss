@@ -270,28 +270,32 @@
   display: none;
 }
 
-// Flip words in Algospeak (09-12-2026): dotted like ▾ and ↘, red once turned to the real word
+// Flip words in Algospeak (09-12-2026): a soft rounded box, so they read as something to tap;
+// red once turned to the real word
 .flip {
   cursor: pointer;
   white-space: nowrap;
-  text-decoration: underline dotted color-mix(in srgb, var(--dark) 55%, transparent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-  transition: color 0.15s;
+  padding: 0.05em 0.35em;
+  border-radius: 0.45em;
+  background: color-mix(in srgb, var(--han-red) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--han-red) 30%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: color 0.15s, background 0.15s, box-shadow 0.15s;
   &:hover,
   &:focus-visible {
     color: var(--han-red);
-    text-decoration-color: var(--han-red);
+    box-shadow: inset 0 0 0 1px var(--han-red);
   }
   &:focus-visible {
     outline: 2px solid var(--han-red);
     outline-offset: 2px;
-    border-radius: 2px;
   }
   &[aria-pressed="true"] {
     color: var(--han-red);
     font-weight: 600;
-    text-decoration-color: color-mix(in srgb, var(--han-red) 50%, transparent);
+    background: color-mix(in srgb, var(--han-red) 16%, transparent);
+    box-shadow: inset 0 0 0 1px var(--han-red);
   }
   .flip-noise {
     color: var(--gray);
