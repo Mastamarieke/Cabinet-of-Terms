@@ -6,6 +6,7 @@ title: "What changed"
 
 ## December 2026
 
+- **TERM** · [[Algospeak]]: a new opening question, and the two sides of the code, from survivors to hate
 - **TERM** · [[Algospeak]]: tap a coded word to see what the filter was meant to catch
 - **SITE** · entries open with their question, map after the word
 - **CLUSTER** · [[Gender & Identity]]: gender and identity as a market
