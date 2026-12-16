@@ -55,12 +55,12 @@ window.createCarousel3D=function(canvas,onPick,onReady=()=>{},onError=()=>{}){
  function makeBuffer(data){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return{b,count:data.length/11}}
  function draw(buf,texture=null,offset=[0,0,0]){gl.bindBuffer(gl.ARRAY_BUFFER,buf.b);let i=0;for(let j of [3,3,3,2]){let attr=attrs[i===0?0:i===3?1:i===6?2:3];gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,j,gl.FLOAT,false,44,i*4);i+=j}gl.uniform3fv(U.uOffset,offset);gl.uniform1f(U.uTextured,texture?1:0);gl.bindTexture(gl.TEXTURE_2D,texture||white);gl.drawArrays(gl.TRIANGLES,0,buf.count)}
  function texPixel(){let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
- const white=texPixel(),rack=makeBuffer(generateRack());let slots=[],cache=new Map(),angle=-12,tilt=-7,zoom=1,pan=0,eye=[0,0,0],matrix=null,anim=null,hoverId=null,request=0,ready=false,failed=false;
+ const white=texPixel(),rack=makeBuffer(generateRack());let detail=1,slots=[],cache=new Map(),angle=-12,tilt=-7,zoom=1,pan=0,eye=[0,0,0],matrix=null,anim=null,hoverId=null,request=0,ready=false,failed=false;
  function texture(src){if(!src)return null;if(cache.has(src))return cache.get(src);let t=texPixel();cache.set(src,t);let img=new Image();img.onload=()=>{if(!cache.has(src))return;let c=document.createElement('canvas');c.width=512;c.height=272;paintCard(c.getContext('2d'),img,c.width,c.height);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);schedule()};img.src=src;return t}
  function setCards(cards,page){for(let s of slots)if(s.buf)gl.deleteBuffer(s.buf.b);slots=[];let used=new Set();for(let f=0;f<FACES;f++)for(let row=0;row<ROWS;row++){let card=cards[page*FACES*ROWS+row*FACES+f],corners=cardCorners(f,row);if(card)used.add(card.front);slots.push({card,face:f,corners,buf:card?makeBuffer(cardMesh(corners,paper)):null,tex:card?texture(card.front):null})}for(let [src,t] of cache)if(!used.has(src)){gl.deleteTexture(t);cache.delete(src)}schedule()}
  function setView(a,t,z,p=0){angle=a;tilt=t;zoom=z;pan=p;schedule()}
  function schedule(){if(!request&&!failed)request=requestAnimationFrame(now=>{try{render(now)}catch(e){failed=true;request=0;onError(e)}})}
- function render(now){request=0;let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
+ function render(now){request=0;let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min((devicePixelRatio||1)*detail,4,4096/Math.max(w,h));if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
   let yaw=rad(-angle),pitch=rad(-tilt),target=[0,5.04+pan,0],distance=16.7/zoom*Math.max(1,.48/(w/h));eye=add(target,[distance*Math.cos(pitch)*Math.sin(yaw),distance*Math.sin(pitch),distance*Math.cos(pitch)*Math.cos(yaw)]);matrix=multiply(persp(rad(37),w/h,.1,100),look(eye,target));gl.uniformMatrix4fv(U.uMatrix,false,matrix);
   draw(rack);
   let progress=anim?Math.min(1,(now-anim.start)/380):0;
@@ -68,18 +68,19 @@ window.createCarousel3D=function(canvas,onPick,onReady=()=>{},onError=()=>{}){
   if(!ready){if(gl.getError()!==gl.NO_ERROR)throw new Error('WebGL render error');let pixel=new Uint8Array(4),visible=false;
    for(let p of [[0,1.1,0],[0,4.0,0],[0,7.0,0],[0,9.0,0]]){let q=project(matrix,p,canvas.width,canvas.height);if(!q)continue;let x=Math.round(q[0]),y=canvas.height-1-Math.round(q[1]);if(x<0||y<0||x>=canvas.width||y>=canvas.height)continue;gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);if(pixel[3]>0){visible=true;break}}
    if(!visible)throw new Error('Empty WebGL frame');ready=true;onReady();}
-  if(anim){if(progress>=1){let id=anim.slot.card.id;anim=null;onPick(id);schedule()}else schedule()}
+  canvas.dispatchEvent(new Event('frame'));
+ if(anim){if(progress>=1){let id=anim.slot.card.id;anim=null;onPick(id);schedule()}else schedule()}
  }
  function pick(x,y,activate=false){if(!matrix||anim)return null;let hits=[];for(let slot of slots){let n=outward(slot.face),center=slot.corners.reduce((a,b)=>add(a,mul(b,.25)),[0,0,0]);if(dot(n,sub(eye,center))<=0)continue;let poly=slot.corners.map(p=>project(matrix,p,canvas.clientWidth,canvas.clientHeight));if(poly.some(p=>!p)||!pointIn(poly,x,y))continue;hits.push({slot,z:poly.reduce((s,p)=>s+p[2],0)/4})}hits.sort((a,b)=>a.z-b.z);let hit=hits[0]?.slot;if(activate&&hit?.card){anim={slot:hit,start:performance.now()};schedule()}return hit}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;onError(new Error('WebGL context lost'))});
  function hover(id){if(id===hoverId)return;hoverId=id;schedule()}
  function takeCard(id){let slot=slots.find(s=>s.card?.id===id);if(!slot||anim)return;hoverId=null;anim={slot,start:performance.now()};schedule()}
- return{setCards,setView,pick,schedule,hover,takeCard};
+ return{setCards,setView,pick,schedule,hover,takeCard,setDetail(d){detail=d;schedule()}};
 };
 
 window.createSoftwareCarousel=function(canvas,onPick){
  const ctx=canvas.getContext('2d');if(!ctx)return null;
- let rods=[],slots=[],cache=new Map(),angle=-12,tilt=-7,zoom=1,pan=0,matrix,eye,req=0,anim=null,hoverId=null;
+ let detail=1,rods=[],slots=[],cache=new Map(),angle=-12,tilt=-7,zoom=1,pan=0,matrix,eye,req=0,anim=null,hoverId=null;
  const rod=(a,b,r=.016,c='#eeeeee')=>rods.push({a,b,r,c});
  rod([0,.36,0],[0,10.05,0],.083,'#e2e2e2');
  for(let f=0;f<FACES;f++){
@@ -95,16 +96,17 @@ window.createSoftwareCarousel=function(canvas,onPick){
  function setView(a,t,z,p=0){angle=a;tilt=t;zoom=z;pan=p;schedule()}
  function setCards(cards,page){slots=[];for(let f=0;f<FACES;f++)for(let row=0;row<ROWS;row++){let card=cards[page*FACES*ROWS+row*FACES+f],corners=cardCorners(f,row),img;if(card){if(!cache.has(card.front)){img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=512;c.height=272;paintCard(c.getContext('2d'),img,512,272);img.card=c;schedule()};img.src=card.front;cache.set(card.front,img)}else img=cache.get(card.front)}slots.push({card,face:f,corners,img})}schedule()}
  function polygon(p){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath()}
- function render(now){req=0;let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ function render(now){req=0;let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min((devicePixelRatio||1)*detail,4,4096/Math.max(w,h));if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  let yaw=rad(-angle),pitch=rad(-tilt),target=[0,5.04+pan,0],dist=16.7/zoom*Math.max(1,.48/(w/h));eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);matrix=multiply(persp(rad(37),w/h,.1,100),look(eye,target));
  let objects=[];for(let r of rods){let a=project(matrix,r.a,w,h),b=project(matrix,r.b,w,h);if(!a||!b)continue;let mid=mul(add(r.a,r.b),.5);let distance=Math.hypot(...sub(eye,mid));let width=Math.max(1,r.r*h/(Math.tan(rad(37)/2)*distance));objects.push({z:(a[2]+b[2])/2,kind:'rod',a,b,width,c:r.c})}
  let progress=anim?Math.min(1,(now-anim.start)/380):0;for(let slot of slots){if(!slot.card)continue;let off=slot.card.id===hoverId&&!anim?add(mul(outward(slot.face),.07),[0,.09,0]):[0,0,0];if(anim?.slot===slot){let q=1-Math.pow(1-progress,3);off=add(mul(outward(slot.face),.72*q),[0,.62*q,0])}let corners=slot.corners.map(p=>add(p,off)),p=corners.map(v=>project(matrix,v,w,h));if(p.some(v=>!v))continue;let center=corners.reduce((a,b)=>add(a,mul(b,.25)),[0,0,0]);objects.push({z:p.reduce((s,v)=>s+v[2],0)/4,kind:'card',p,img:slot.img,front:dot(outward(slot.face),sub(eye,center))>0})}
  objects.sort((a,b)=>b.z-a.z);for(let o of objects){if(o.kind==='rod'){ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.a[0],o.a[1]);ctx.lineTo(o.b[0],o.b[1]);ctx.strokeStyle='#88888866';ctx.lineWidth=o.width+1;ctx.stroke();ctx.strokeStyle=o.c;ctx.lineWidth=o.width;ctx.stroke()}else{polygon(o.p);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle='#c8c8c8';ctx.lineWidth=.6;ctx.stroke();let src=o.img?.card;if(o.front&&src){let [bl,br,tr,tl]=o.p;let wi=Math.hypot(br[0]-bl[0],br[1]-bl[1]),hi=Math.hypot(tl[0]-bl[0],tl[1]-bl[1]);if(wi>1&&hi>1){ctx.save();polygon(o.p);ctx.clip();ctx.transform((tr[0]-tl[0])/wi,(tr[1]-tl[1])/wi,(bl[0]-tl[0])/hi,(bl[1]-tl[1])/hi,tl[0],tl[1]);ctx.drawImage(src,0,0,wi,hi);ctx.restore()}}}}
+ canvas.dispatchEvent(new Event('frame'));
  if(anim){if(progress>=1){let id=anim.slot.card.id;anim=null;onPick(id);schedule()}else schedule()}
  }
  function pick(x,y,activate=false){if(!matrix||anim)return null;let hits=[];for(let slot of slots){let center=slot.corners.reduce((a,b)=>add(a,mul(b,.25)),[0,0,0]);if(dot(outward(slot.face),sub(eye,center))<=0)continue;let p=slot.corners.map(v=>project(matrix,v,canvas.clientWidth,canvas.clientHeight));if(p.some(v=>!v)||!pointIn(p,x,y))continue;hits.push({slot,z:p.reduce((s,v)=>s+v[2],0)/4})}hits.sort((a,b)=>a.z-b.z);let hit=hits[0]?.slot;if(activate&&hit?.card){anim={slot:hit,start:performance.now()};schedule()}return hit}
  function hover(id){if(id===hoverId)return;hoverId=id;schedule()}
  function takeCard(id){let slot=slots.find(s=>s.card?.id===id);if(!slot||anim)return;hoverId=null;anim={slot,start:performance.now()};schedule()}
- return{setView,setCards,pick,schedule,hover,takeCard};
+ return{setView,setCards,pick,schedule,hover,takeCard,setDetail(d){detail=d;schedule()}};
 };
 })();

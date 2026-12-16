@@ -7,6 +7,7 @@ const faces=5, rows=12, faceAngle=360/faces, perPage=faces*rows;
 const base=(window.CABINET_CARDS||[]).map(c=>({...c,fixed:true}));
 let extra=[],cards=base.slice(),page=0,activeId=null,editId=null,upload='',angle=-12,zoom=1,tilt=-7,pan=0,timer,lastDraw=null,drawing=false;
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
+let loupeOn=false,lx=null,ly=null;
 const KEY='cabinet-cardstand-curator-v1',SOUND='cabinet-cardstand-sound';
 /* Sound of paper and metal (from the first prototype): turning the stand, picking a card, flipping it. On unless the viewer turns it off. */
 let sound=true,audio=null;try{sound=localStorage.getItem(SOUND)!=='off'}catch{}
@@ -57,7 +58,7 @@ function render(){const pages=Math.max(1,Math.ceil(cards.length/perPage));page=M
 
 function panLimit(){return zoom>1?6.3*(1-1/zoom)+.2:0}
 function updateModel(){const limit=panLimit();pan=Math.max(-limit,Math.min(limit,pan));$('panControls').hidden=!(zoom>1.001);$('panRange').value=limit?Math.round(pan/limit*100):0;$('panUp').disabled=pan>=limit-.001;$('panDown').disabled=pan<=-limit+.001;
- $('sceneHint').textContent=zoom>1.001?'Scroll or drag up and down · click a card':'Drag to turn · click a card';
+ $('sceneHint').textContent=loupeOn?'Move the magnifier · click a card':zoom>1.001?'Scroll or drag up and down · click a card':'Drag to turn · click a card';
  const face=((Math.round(-angle/faceAngle)%faces)+faces)%faces;$('faceNote').textContent='Side '+(face+1)+' of '+faces;
  if(gl3){gl3.setView(angle,tilt,zoom,pan);return}
  const s=Math.min(($('scene').clientHeight-60)/620,$('scene').clientWidth/320)*zoom;$('modelScale').style.setProperty('--scale',s);$('modelScale').style.setProperty('--pan',pan*60+'px');$('model').style.transform='rotateX('+tilt+'deg) rotateY('+angle+'deg)'}
@@ -65,7 +66,7 @@ const setPan=v=>{pan=v;updateModel()},setZoom=v=>{zoom=Math.max(.65,Math.min(1.7
 
 /* Turning by dragging, wheel and keys. */
 let startX=0,startY=0,startAngle=0,startTilt=0,startPan=0,dragging=false,dragMoved=false,pointer=null;
-$('scene').addEventListener('pointerdown',e=>{if(e.target.closest('.controls,.stage-top,.pan-controls'))return;pointer=e.pointerId;startX=e.clientX;startY=e.clientY;startAngle=angle;startTilt=tilt;startPan=pan;dragging=true;dragMoved=false;gl3?.hover?.(null)});
+$('scene').addEventListener('pointerdown',e=>{if(e.target.closest('.controls,.stage-top,.pan-controls'))return;if(loupeOn){dragMoved=false;moveLoupe(e);return}pointer=e.pointerId;startX=e.clientX;startY=e.clientY;startAngle=angle;startTilt=tilt;startPan=pan;dragging=true;dragMoved=false;gl3?.hover?.(null)});
 window.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pointer)return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;if(!dragMoved)return;$('scene').classList.add('grabbing');angle=startAngle+dx*.7;if(zoom>1.001&&!e.shiftKey)pan=startPan+dy*10/($('scene').clientHeight*zoom);else tilt=Math.max(gl3?-80:-20,Math.min(gl3?50:10,startTilt-dy*.22));updateModel()});
 function endDrag(e){if(e.pointerId!==pointer)return;if(dragMoved)feedback('rotate');dragging=false;pointer=null;$('scene').classList.remove('grabbing');setTimeout(()=>dragMoved=false,80)}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
@@ -133,3 +134,19 @@ $('cardForm').onsubmit=e=>{e.preventDefault();const title=$('titleInput').value.
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,cards:extra},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='added-cards.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 render();
+
+/* Magnifier: a round glass that follows the pointer, so cards at the back or high on the stand can be read before picking. */
+const ZOOM=2.6;
+const stageCanvas=()=>gl3&&gl3===gpu?$('glScene'):$('cpuScene');
+function moveLoupe(e){const r=$('scene').getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;$('loupe').hidden=false;$('loupe').style.left=lx+'px';$('loupe').style.top=ly+'px';gl3?.schedule()}
+function drawLoupe(){if(!loupeOn||lx==null)return;const src=stageCanvas(),k=src.width/src.clientWidth,L=$('loupeCanvas'),size=L.clientWidth||230,dpr=Math.min(devicePixelRatio||1,2);
+ if(L.width!==Math.round(size*dpr)){L.width=L.height=Math.round(size*dpr)}
+ const g=L.getContext('2d'),sw=size/ZOOM*k;g.fillStyle='#f3f3f3';g.fillRect(0,0,L.width,L.height);
+ g.drawImage(src,lx*k-sw/2,ly*k-sw/2,sw,sw,0,0,L.width,L.height);
+ const hit=gl3?.pick(lx,ly);$('loupeLabel').textContent=hit?.card?.title||''}
+for(const c of [$('glScene'),$('cpuScene')]){c.addEventListener('frame',()=>{if(c===stageCanvas())drawLoupe()});c.addEventListener('pointermove',e=>{if(loupeOn)moveLoupe(e)})}
+$('scene').addEventListener('pointerleave',()=>{if(loupeOn){$('loupe').hidden=true;lx=null}});
+function setLoupe(on){loupeOn=on&&!!gl3;$('loupeBtn').setAttribute('aria-pressed',String(loupeOn));$('scene').classList.toggle('loupe-on',loupeOn);if(!loupeOn){$('loupe').hidden=true;lx=null}gl3?.setDetail?.(loupeOn?2:1);updateModel()}
+$('loupeBtn').onclick=()=>{setLoupe(!loupeOn);feedback('pick')};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&loupeOn&&!$('viewDialog').open)setLoupe(false)});
+if(!gl3)$('loupeBtn').hidden=true;

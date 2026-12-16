@@ -133,3 +133,13 @@ dialog::backdrop{background:#1a1a1aa6}
 @media(prefers-reduced-motion:reduce){.flip-card{transition:none}}
 .flip-card:not(.flipped) .large-face.back,.flip-card.flipped .large-face.front{pointer-events:none}
 .flip-card.flat{transition:none;transform:none}.flip-card.flat .large-face.back{transform:none}.flip-card.flat .large-face.front{visibility:hidden}
+/* Magnifier: a round glass that follows the pointer over the stand. */
+.stage-top button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.loupe{position:absolute;left:0;top:0;z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
+.loupe[hidden]{display:none}
+.loupe-glass{width:230px;height:230px;border-radius:50%;overflow:hidden;border:3px solid var(--red);background:#f3f3f3;box-shadow:0 10px 30px #0003}
+.loupe-glass canvas{width:100%;height:100%;display:block}
+.loupe-label{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);white-space:nowrap;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1rem;padding:3px 10px}
+.loupe-label:empty{display:none}
+.scene.loupe-on,.scene.loupe-on .gl-scene{cursor:crosshair}
+@media(max-width:850px){.loupe-glass{width:170px;height:170px}}

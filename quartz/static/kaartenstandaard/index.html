@@ -21,7 +21,8 @@
   <canvas id="glScene" class="gl-scene" tabindex="0" aria-label="3D card stand. Arrow keys turn it, plus and minus zoom."></canvas>
   <canvas id="cpuScene" class="gl-scene" tabindex="0" aria-label="3D card stand"></canvas>
   <div class="model-anchor"><div class="model-scale" id="modelScale"><div class="model" id="model"><div class="rack" id="rack"></div><div class="pole"></div></div></div></div>
-  <div class="stage-top"><button id="topView" title="View from above" aria-label="View from above">⌑</button><button id="reset" title="Back to the start" aria-label="Back to the start">↺</button></div>
+  <div class="stage-top"><button id="loupeBtn" aria-pressed="false" title="Magnifier: look closer before you pick" aria-label="Magnifier">🔍</button><button id="topView" title="View from above" aria-label="View from above">⌑</button><button id="reset" title="Back to the start" aria-label="Back to the start">↺</button></div>
+  <div id="loupe" class="loupe" hidden aria-hidden="true"><div class="loupe-glass"><canvas id="loupeCanvas"></canvas></div><span class="loupe-label" id="loupeLabel"></span></div>
   <div id="panControls" class="pan-controls" hidden><button id="panUp" aria-label="Up">↑</button><input id="panRange" type="range" min="-100" max="100" step="1" value="0" aria-label="Height on the stand"><button id="panDown" aria-label="Down">↓</button></div>
   <div class="stage-bottom"><div class="hint" id="sceneHint">Drag to turn · click a card</div><div class="controls"><button id="left" aria-label="Turn left">‹</button><button id="right" aria-label="Turn right">›</button><span class="control-line"></span><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
  </div>
