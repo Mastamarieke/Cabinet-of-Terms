@@ -138,7 +138,8 @@ render();
 /* Magnifier: a round glass that follows the pointer, so cards at the back or high on the stand can be read before picking. */
 const ZOOM=2.6;
 const stageCanvas=()=>gl3&&gl3===gpu?$('glScene'):$('cpuScene');
-function moveLoupe(e){const r=$('scene').getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;$('loupe').hidden=false;$('loupe').style.left=lx+'px';$('loupe').style.top=ly+'px';gl3?.schedule()}
+/* With a finger the glass floats above the touch point, so the finger does not cover what it magnifies. */
+function moveLoupe(e){const r=$('scene').getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;const lift=e.pointerType==='touch'?($('loupeCanvas').clientWidth||170)*.75:0;$('loupe').hidden=false;$('loupe').style.left=lx+'px';$('loupe').style.top=(ly-lift)+'px';gl3?.schedule()}
 function drawLoupe(){if(!loupeOn||lx==null)return;const src=stageCanvas(),k=src.width/src.clientWidth,L=$('loupeCanvas'),size=L.clientWidth||230,dpr=Math.min(devicePixelRatio||1,2);
  if(L.width!==Math.round(size*dpr)){L.width=L.height=Math.round(size*dpr)}
  const g=L.getContext('2d'),sw=size/ZOOM*k;g.fillStyle='#f3f3f3';g.fillRect(0,0,L.width,L.height);

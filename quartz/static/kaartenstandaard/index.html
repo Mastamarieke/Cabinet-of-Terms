@@ -6,15 +6,14 @@
 <meta name="description" content="The Conversation Cards on a turning card stand, part of the Cabinet of Digital Terms. Every card links to its term.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261216e">
 </head>
 <body>
 <header class="band"><a class="band-title" href="https://cabinet.digitale-alertheid.nl/">Cabinet of Digital Terms</a><button class="band-btn" id="addBtn" hidden>+ Add card</button></header>
 <main>
- <nav class="crumbs" aria-label="You are here"><a href="https://cabinet.digitale-alertheid.nl/">Cabinet of Digital Terms</a> › <span>Conversation Cards</span></nav>
  <div class="intro">
   <h1>Conversation Cards</h1>
-  <p>Turn the stand and pick a card. The front shows the word as a drawing, the back says what it means. Want to know more? Every card leads to its term in the Cabinet.</p>
+  <p>Turn the stand and pick a card. The front is a drawing, the back says what it means, and leads to the term in the Cabinet.</p>
  </div>
  <div class="toolbar"><button id="randomBtn" class="random-btn" disabled>Pick a card</button><span class="toolbar-right"><span class="toolbar-note" id="faceNote">Side 1 of 5</span><button id="soundBtn" class="sound-btn" aria-pressed="true" title="Sound of paper and metal on or off">♪ Sound on</button></span></div>
  <div class="scene" id="scene" aria-label="Turning card stand">
@@ -64,8 +63,8 @@
  <div class="dialog-menu"><button type="button" class="secondary" id="cancelEdit">Cancel</button><button class="primary" type="submit" id="saveBtn">Save card</button></div>
 </form></dialog>
 <div id="toast" role="status"></div>
-<script src="cards.js"></script>
-<script src="scene3d.js"></script>
-<script src="app.js"></script>
+<script src="cards.js?v=20261216c"></script>
+<script src="scene3d.js?v=20261216c"></script>
+<script src="app.js?v=20261216c"></script>
 </body>
 </html>
