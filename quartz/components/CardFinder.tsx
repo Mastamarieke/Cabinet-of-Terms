@@ -5,7 +5,9 @@ import script from "./scripts/cardFinder.inline"
 // @ts-ignore
 import style from "./styles/cardFinder.scss"
 
-// "Got a card? Type the term here." (02-12-2026). The QR code on the printed talk cards leads
+// "Got a card? Type the term here." (02-12-2026). Since 16-12-2026 with a line to the card stand
+// (quartz/static/kaartenstandaard/), for whoever has no card at hand.
+// The QR code on the printed talk cards leads
 // to the front page, and there are many of them, so the way from a card to its entry starts
 // here: a field at the top of the front page that finds the card by the word printed on it.
 // The cards are the entries with a Narrative Typography drawing (entry_image); a new drawing
@@ -46,6 +48,9 @@ export default (() => {
         </label>
         <input id="card-q" type="text" autocomplete="off" autocapitalize="off" spellcheck={false} placeholder="for example: fomo" />
         <ul class="card-hits" aria-live="polite"></ul>
+        <p class="card-stand-link">
+          No card at hand? <a data-router-ignore="" href={joinSegments(root, "static", "kaartenstandaard") + "/"}>Pick one from the card stand →</a>
+        </p>
         <script type="application/json" class="card-data" dangerouslySetInnerHTML={{ __html: JSON.stringify(cards).replace(/</g, "\\u003c") }} />
       </div>
     )

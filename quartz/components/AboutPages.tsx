@@ -1,5 +1,5 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
-import { resolveRelative, FullSlug } from "../util/path"
+import { resolveRelative, pathToRoot, joinSegments, FullSlug } from "../util/path"
 
 // The pages about the Cabinet, under one folded heading below the Explorer (08-11-2026,
 // Marieke: option 2). They used to stand loose under the clusters, as if left there by
@@ -14,7 +14,15 @@ const PAGES: [string, string][] = [
 const AboutPages: QuartzComponent = ({ fileData, displayClass }: QuartzComponentProps) => {
   const here = fileData.slug ?? ""
   const open = PAGES.some(([slug]) => here === slug)
+  // The card stand is a way through the Cabinet, not a page about it: its own line above (16-12-2026).
+  // data-router-ignore: it is a page of its own, Quartz's router would try to swap it into this one.
+  const stand = joinSegments(pathToRoot(here as FullSlug), "static", "kaartenstandaard") + "/"
   return (
+    <>
+    <a class={`cards-link ${displayClass ?? ""}`} href={stand} data-router-ignore="">
+      <svg class="about-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="10" rx="1"></rect><path d="M7 3h14v10"></path></svg>
+      <span>Conversation Cards</span>
+    </a>
     <details class={`about-pages ${displayClass ?? ""}`} open={open}>
       <summary>
         {/* the same chevron as the folders in the Explorer (All Clusters) */}
@@ -33,10 +41,15 @@ const AboutPages: QuartzComponent = ({ fileData, displayClass }: QuartzComponent
         ))}
       </ul>
     </details>
+    </>
   )
 }
 
 AboutPages.css = `
+.cards-link { display: flex; align-items: center; margin: 0.6rem 0 0; text-decoration: none !important; background: none !important; }
+.cards-link .about-icon { margin-right: 5px; color: var(--secondary); flex-shrink: 0; }
+.cards-link span { font-family: var(--headerFont); font-size: 0.95rem; font-weight: 600; line-height: 1.2; padding: 0.2rem 0; color: var(--secondary); }
+.cards-link:hover span, .cards-link:hover .about-icon { color: var(--tertiary); }
 .about-pages { margin: 0.4rem 0 0; }
 .about-pages summary { display: flex; align-items: center; cursor: pointer; list-style: none; user-select: none; }
 .about-pages summary::-webkit-details-marker { display: none; }

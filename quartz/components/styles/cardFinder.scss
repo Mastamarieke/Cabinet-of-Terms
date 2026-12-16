@@ -83,3 +83,14 @@
     }
   }
 }
+
+// the way to the card stand, under the field (16-12-2026)
+.card-finder .card-stand-link {
+  margin: 0.6rem 0 0.1rem;
+  font-size: 0.95rem;
+  color: var(--darkgray);
+  a {
+    font-weight: 700;
+    color: var(--han-red) !important;
+  }
+}
