@@ -3,16 +3,33 @@
    Curator mode (?curator in the address) adds cards in this browser only, to export and add to the set. */
 const $=id=>document.getElementById(id);
 const curator=new URLSearchParams(location.search).has('curator');
-const faces=5, rows=12, faceAngle=360/faces, perPage=faces*rows;
+const faces=5, rows=10, faceAngle=360/faces, perPage=faces*rows;
 const base=(window.CABINET_CARDS||[]).map(c=>({...c,fixed:true}));
-let extra=[],cards=base.slice(),page=0,activeId=null,editId=null,upload='',angle=-12,zoom=1,tilt=-7,pan=0,timer,lastDraw=null,drawing=false;
+let extra=[],cards=base.slice(),page=0,activeId=null,editId=null,upload='',angle=-12,zoom=1.3,tilt=-7,pan=1.1,timer,lastDraw=null,drawing=false;
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
 let loupeOn=false,lx=null,ly=null;
+/* At the start the stand is a little closer, on the upper rows, so the drawings can be recognised (feedback 16-12-2026). */
+const START={zoom:1.3,pan:1.1};
+/* The empty pockets under the cards hold blank cards: the terms that are not drawn yet. Picking one gives the invitation. */
+let blankImg='',standCache=null;
+function blankFront(){if(blankImg)return blankImg;const c=document.createElement('canvas');c.width=600;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,320);g.setLineDash([14,10]);g.lineWidth=5;g.strokeStyle='#E50056';g.strokeRect(30,30,540,260);g.fillStyle='#E50056';g.textAlign='center';g.font='bold 110px Arial, sans-serif';g.fillText('?',300,165);g.font='bold 34px Arial, sans-serif';g.fillStyle='#1A1A1A';g.fillText('DRAW A CARD',300,220);g.fillText('WITH ME',300,260);blankImg=c.toDataURL('image/png');return blankImg}
+/* The blank cards are spread over the stand between the drawn ones, always in the same places (a fixed seed),
+   so a card does not move when the page is opened again. */
+function standCards(){const key=cards.map(c=>c.id).join('|');if(standCache&&standCache.key===key)return standCache.list;
+ const n=Math.max(1,Math.ceil(cards.length/perPage))*perPage;let seed=20261217;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+ const slots=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
+ const blankAt=new Set(slots.slice(0,n-cards.length)),out=[];let k=0;
+ for(let i=0;i<n;i++)out.push(blankAt.has(i)?{id:'blank-'+i,title:'Draw a card with me',front:blankFront(),blank:true}:cards[k++]);
+ standCache={key,list:out};return out}
+function openBlank(){activeId=null;feedback('pick');$('viewTitle').textContent='Draw a card with me';
+ $('viewFront').replaceChildren(image(blankFront(),'An empty card: draw a card with me'));
+ const paper=el('div','back-paper'),a=el('a','back-link back-mail','info@digitale-alertheid.nl');a.href='mailto:info@digitale-alertheid.nl';a.addEventListener('click',e=>e.stopPropagation());paper.append(a);
+ $('viewBack').replaceChildren(paper);$('editBtn').hidden=$('deleteBtn').hidden=true;setFlip(false);$('viewDialog').showModal()}
 const KEY='cabinet-cardstand-curator-v1',SOUND='cabinet-cardstand-sound';
 /* Sound of paper and metal (from the first prototype): turning the stand, picking a card, flipping it. On unless the viewer turns it off. */
 let sound=true,audio=null;try{sound=localStorage.getItem(SOUND)!=='off'}catch{}
 function feedback(type){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio||=new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const c=audio,dur=type==='rotate'?.075:type==='flip'?.14:.18,n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,2)*Math.sin(Math.PI*Math.min(1,t*7))}const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=type==='rotate'?1050:2400;f.Q.value=type==='rotate'?2.8:.65;g.gain.value=.12;src.connect(f);f.connect(g);g.connect(c.destination);src.start()}catch{}}
-function showSound(){$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').textContent=sound?'♪ Sound on':'♪ Sound off'}
+function showSound(){const b=$('soundBtn');b.setAttribute('aria-pressed',String(sound));b.textContent=sound?'♪':'♪̸';b.title=sound?'Sound on: click to turn it off':'Sound off: click to turn it on'}
 try{extra=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(extra))extra=[]}catch{extra=[]}
 if(curator)cards=[...base,...extra];
 function saveExtra(){try{localStorage.setItem(KEY,JSON.stringify(extra));return true}catch{return false}}
@@ -24,14 +41,14 @@ function safeURL(s){if(!s)return '';try{let u=new URL(s);return ['http:','https:
 /* Renderers: WebGL first, then the software 3D, then a flat CSS rack. */
 let gl3=null,gpu=null,cpu=null;
 const pickCard=id=>{if(id)openCard(id)};
-function activate(renderer,kind){gl3=renderer;const s=$('scene');s.classList.remove('webgl-ready','cpu-ready','fallback');s.classList.add(kind);if(renderer)renderer.setCards(cards,page);else renderRack();updateModel()}
+function activate(renderer,kind){gl3=renderer;const s=$('scene');s.classList.remove('webgl-ready','cpu-ready','fallback');s.classList.add(kind);if(renderer)renderer.setCards(standCards(),page);else renderRack();updateModel()}
 try{cpu=window.createSoftwareCarousel?.($('cpuScene'),pickCard)||null}catch(e){console.warn(e)}
 if(cpu){gl3=cpu;$('scene').classList.add('cpu-ready')}else $('scene').classList.add('fallback');
 try{gpu=window.createCarousel3D?.($('glScene'),pickCard,()=>activate(gpu,'webgl-ready'),err=>{console.warn('3D fallback:',err);cpu?activate(cpu,'cpu-ready'):activate(null,'fallback')})||null}catch(e){console.warn('WebGL unavailable:',e)}
 if(gpu){gpu.setCards([],0);gpu.setView(angle,tilt,zoom,pan)}
 
 function renderRack(){
- if(gl3){gl3.setCards(cards,page);return}
+ const cards=standCards();if(gl3){gl3.setCards(cards,page);return}
  $('rack').replaceChildren();const ap=116/(2*Math.tan(Math.PI/faces));
  for(let f=0;f<faces;f++){const face=el('div','face');face.style.transform='rotateY('+f*faceAngle+'deg) translateZ('+ap+'px)';
   for(let row=0;row<rows;row++){const card=cards[page*perPage+row*faces+f];if(!card)continue;const b=el('button','slot');b.style.top=row*48+'px';b.dataset.face=f;b.setAttribute('aria-label','Pick up card: '+card.title);b.append(image(card.front,''));b.onclick=()=>{if(!dragMoved)openCard(card.id)};face.append(b)}
@@ -59,14 +76,13 @@ function render(){const pages=Math.max(1,Math.ceil(cards.length/perPage));page=M
 function panLimit(){return zoom>1?6.3*(1-1/zoom)+.2:0}
 function updateModel(){const limit=panLimit();pan=Math.max(-limit,Math.min(limit,pan));$('panControls').hidden=!(zoom>1.001);$('panRange').value=limit?Math.round(pan/limit*100):0;$('panUp').disabled=pan>=limit-.001;$('panDown').disabled=pan<=-limit+.001;
  $('sceneHint').textContent=loupeOn?'Move the magnifier · click a card':zoom>1.001?'Scroll or drag up and down · click a card':'Drag to turn · click a card';
- const face=((Math.round(-angle/faceAngle)%faces)+faces)%faces;$('faceNote').textContent='Side '+(face+1)+' of '+faces;
  if(gl3){gl3.setView(angle,tilt,zoom,pan);return}
  const s=Math.min(($('scene').clientHeight-60)/620,$('scene').clientWidth/320)*zoom;$('modelScale').style.setProperty('--scale',s);$('modelScale').style.setProperty('--pan',pan*60+'px');$('model').style.transform='rotateX('+tilt+'deg) rotateY('+angle+'deg)'}
 const setPan=v=>{pan=v;updateModel()},setZoom=v=>{zoom=Math.max(.65,Math.min(1.7,v));updateModel()};
 
 /* Turning by dragging, wheel and keys. */
 let startX=0,startY=0,startAngle=0,startTilt=0,startPan=0,dragging=false,dragMoved=false,pointer=null;
-$('scene').addEventListener('pointerdown',e=>{if(e.target.closest('.controls,.stage-top,.pan-controls'))return;if(loupeOn){dragMoved=false;moveLoupe(e);return}pointer=e.pointerId;startX=e.clientX;startY=e.clientY;startAngle=angle;startTilt=tilt;startPan=pan;dragging=true;dragMoved=false;gl3?.hover?.(null)});
+$('scene').addEventListener('pointerdown',e=>{if(e.target.closest('.controls,.stage-top,.pan-controls,.look-btn'))return;if(loupeOn){dragMoved=false;moveLoupe(e);return}pointer=e.pointerId;startX=e.clientX;startY=e.clientY;startAngle=angle;startTilt=tilt;startPan=pan;dragging=true;dragMoved=false;gl3?.hover?.(null)});
 window.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pointer)return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;if(!dragMoved)return;$('scene').classList.add('grabbing');angle=startAngle+dx*.7;if(zoom>1.001&&!e.shiftKey)pan=startPan+dy*10/($('scene').clientHeight*zoom);else tilt=Math.max(gl3?-80:-20,Math.min(gl3?50:10,startTilt-dy*.22));updateModel()});
 function endDrag(e){if(e.pointerId!==pointer)return;if(dragMoved)feedback('rotate');dragging=false;pointer=null;$('scene').classList.remove('grabbing');setTimeout(()=>dragMoved=false,80)}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
@@ -80,7 +96,7 @@ $('scene').addEventListener('wheel',e=>{const d=e.deltaY*(e.deltaMode===1?16:e.d
 $('panUp').onclick=()=>setPan(pan+.42);$('panDown').onclick=()=>setPan(pan-.42);$('panRange').oninput=e=>setPan(Number(e.target.value)*panLimit()/100);
 $('left').onclick=()=>{angle+=faceAngle;updateModel();feedback('rotate')};$('right').onclick=()=>{angle-=faceAngle;updateModel();feedback('rotate')};
 $('zoomIn').onclick=()=>setZoom(zoom+.15);$('zoomOut').onclick=()=>setZoom(zoom-.15);
-$('reset').onclick=()=>{angle=-12;tilt=-7;zoom=1;pan=0;updateModel()};
+$('reset').onclick=()=>{angle=-12;tilt=-7;zoom=START.zoom;pan=START.pan;updateModel()};
 $('topView').onclick=()=>{tilt=tilt<-60?-7:(gl3?-78:-20);pan=0;updateModel()};
 $('previousPage').onclick=()=>{page--;render()};$('nextPage').onclick=()=>{page++;render()};
 $('search').oninput=renderList;
@@ -90,8 +106,8 @@ if(window.ResizeObserver)new ResizeObserver(updateModel).observe($('scene'));els
 /* Draw a card: the stand turns to it and the card comes off. */
 $('randomBtn').onclick=()=>{if(drawing||!cards.length)return;drawing=true;$('randomBtn').disabled=true;
  let pool=cards.filter(c=>c.id!==lastDraw);if(!pool.length)pool=cards;const card=pool[Math.floor(Math.random()*pool.length)];lastDraw=card.id;
- const idx=cards.indexOf(card),f=idx%faces,from=angle,target=-f*faceAngle,delta=((target-from+540)%360+360)%360-180;
- if(Math.floor(idx/perPage)!==page){page=Math.floor(idx/perPage);render()}tilt=-7;zoom=1;pan=0;feedback('rotate');
+ const idx=standCards().findIndex(c=>c.id===card.id),f=idx%faces,from=angle,target=-f*faceAngle,delta=((target-from+540)%360+360)%360-180;
+ if(Math.floor(idx/perPage)!==page){page=Math.floor(idx/perPage);render()}tilt=-7;zoom=START.zoom;pan=START.pan;feedback('rotate');
  const done=()=>{drawing=false;$('randomBtn').disabled=false;if($('viewDialog').open||$('editDialog').open)return;if(gl3?.takeCard&&!reduceMotion())gl3.takeCard(card.id);else openCard(card.id)};
  if(reduceMotion()){angle=target;updateModel();done();return}
  const start=performance.now();(function spin(now){const t=Math.min(1,(now-start)/450),k=1-Math.pow(1-t,3);angle=from+delta*k;updateModel();if(t<1)requestAnimationFrame(spin);else done()})(start)};
@@ -101,7 +117,7 @@ $('randomBtn').onclick=()=>{if(drawing||!cards.length)return;drawing=true;$('ran
 function setFlip(back){const f=$('flipCard');if(f.classList.contains('flipped')!==back)feedback('flip');
  if(!back&&f.classList.contains('flat')){f.classList.remove('flat');void f.offsetWidth}
  f.classList.toggle('flipped',back);clearTimeout(f._flat);if(back)f._flat=setTimeout(()=>{if(f.classList.contains('flipped'))f.classList.add('flat')},reduceMotion()?0:650);$('frontBtn').classList.toggle('active',!back);$('backBtn').classList.toggle('active',back)}
-function openCard(id){const c=cards.find(x=>x.id===id);if(!c)return;activeId=id;feedback('pick');
+function openCard(id){if(String(id).startsWith('blank-')){openBlank();return}const c=cards.find(x=>x.id===id);if(!c)return;activeId=id;feedback('pick');
  $('viewTitle').textContent=c.title;
  const front=$('viewFront');front.replaceChildren(image(c.front,'Drawing: '+c.title),el('small','',c.maker?'By Narrative Typographer '+c.maker:'© Narrative Typographers'));
  const paper=el('div','back-paper');paper.append(el('div','back-term',c.title),el('p','back-def',c.definition||''));if(c.cluster)paper.append(el('div','back-cluster',c.cluster));
@@ -147,7 +163,7 @@ function drawLoupe(){if(!loupeOn||lx==null)return;const src=stageCanvas(),k=src.
  const hit=gl3?.pick(lx,ly);$('loupeLabel').textContent=hit?.card?.title||''}
 for(const c of [$('glScene'),$('cpuScene')]){c.addEventListener('frame',()=>{if(c===stageCanvas())drawLoupe()});c.addEventListener('pointermove',e=>{if(loupeOn)moveLoupe(e)})}
 $('scene').addEventListener('pointerleave',()=>{if(loupeOn){$('loupe').hidden=true;lx=null}});
-function setLoupe(on){loupeOn=on&&!!gl3;$('loupeBtn').setAttribute('aria-pressed',String(loupeOn));$('scene').classList.toggle('loupe-on',loupeOn);if(!loupeOn){$('loupe').hidden=true;lx=null}gl3?.setDetail?.(loupeOn?2:1);updateModel()}
+function setLoupe(on){loupeOn=on&&!!gl3;$('loupeBtn').setAttribute('aria-pressed',String(loupeOn));$('loupeBtn').textContent=loupeOn?'✕ Close magnifier':'🔍 Look closer';$('scene').classList.toggle('loupe-on',loupeOn);if(!loupeOn){$('loupe').hidden=true;lx=null}gl3?.setDetail?.(loupeOn?2:1);updateModel()}
 $('loupeBtn').onclick=()=>{setLoupe(!loupeOn);feedback('pick')};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&loupeOn&&!$('viewDialog').open)setLoupe(false)});
 if(!gl3)$('loupeBtn').hidden=true;

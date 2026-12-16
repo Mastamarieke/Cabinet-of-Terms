@@ -157,3 +157,14 @@ dialog::backdrop{background:#1a1a1aa6}
 .intro h1{margin:0;white-space:nowrap}
 .intro p{margin:0;max-width:34em;font-size:.88rem;line-height:1.45;color:var(--grey)}
 @media(max-width:700px){.intro{flex-direction:column;align-items:flex-start;gap:6px}}
+/* Feedback 16-12-2026: a second button for the invitation, the magnifier as a labelled button. */
+.toolbar{justify-content:flex-start}
+.draw-btn{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:700;padding:6px 14px;border-radius:3px;text-decoration:none}
+.draw-btn:hover{background:var(--red);color:#fff}
+.stage-left{display:flex;align-items:center;gap:8px;pointer-events:none}
+.look-btn{pointer-events:auto;background:#fff;border:1px solid var(--red);color:var(--red);font-weight:700;padding:7px 12px;border-radius:3px;font-size:.85rem;white-space:nowrap}
+.look-btn:hover,.look-btn[aria-pressed=true]{background:var(--red);color:#fff}
+#soundBtn[aria-pressed=false]{color:var(--muted)}
+.invite{scroll-margin-top:20px}
+@media(max-width:600px){.look-btn{padding:6px 9px;font-size:.78rem}}
+.back-mail{font-size:clamp(1rem,2.2vw,1.4rem)}

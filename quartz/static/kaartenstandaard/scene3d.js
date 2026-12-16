@@ -14,20 +14,20 @@ function quad(mesh,a,b,c,d,n,col){tri(mesh,a,b,c,n,col);tri(mesh,a,c,d,n,col)}
 function box(mesh,center,extent,color,angle=0){let s=Math.sin(angle),c=Math.cos(angle);let tr=p=>add(center,[p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c]);let a=extent.map(v=>v/2);let p=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(p=>tr(p.map((v,i)=>v*a[i])));for(let f of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]]){let [a,b,c,d]=f.map(i=>p[i]);quad(mesh,a,b,c,d,unit(cross(sub(b,a),sub(c,a))),color)}}
 function cylinder(mesh,a,b,r,color,sides=10){let axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);for(let i=0;i<sides;i++){let t=i*2*Math.PI/sides,s=(i+1)*2*Math.PI/sides;let n=add(mul(u,Math.cos(t)),mul(v,Math.sin(t))),m=add(mul(u,Math.cos(s)),mul(v,Math.sin(s)));let p=add(a,mul(n,r)),q=add(a,mul(m,r)),P=add(b,mul(n,r)),Q=add(b,mul(m,r));mesh.push(...vertex(p,n,color),...vertex(q,m,color),...vertex(Q,m,color),...vertex(p,n,color),...vertex(Q,m,color),...vertex(P,n,color));tri(mesh,a,q,p,mul(axis,-1),color);tri(mesh,b,P,Q,axis,color)}}
 const wireColor=[.90,.90,.90],dark=[.10,.10,.10],metal=[.66,.66,.66],paper=[1,1,1];
-const FACES=5, ROWS=12, WIDTH=1.42, APOTHEM=WIDTH/(2*Math.tan(Math.PI/FACES)), TOP=9.95, STEP=.66;
+const FACES=5, ROWS=10, WIDTH=1.42, APOTHEM=WIDTH/(2*Math.tan(Math.PI/FACES)), TOP=8.63, STEP=.66;
 function local(face,x,y,z){let a=face*2*Math.PI/FACES,c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,y,-x*s+z*c]}
 function outward(face){return local(face,0,0,1)}
 function generateRack(){let m=[];const rod=(face,a,b,r=.016,c=wireColor)=>cylinder(m,local(face,...a),local(face,...b),r,c,8);
- cylinder(m,[0,.36,0],[0,10.05,0],.083,wireColor,18);
+ cylinder(m,[0,.36,0],[0,8.73,0],.083,wireColor,18);
  cylinder(m,[0,.31,0],[0,.49,0],.18,metal,18);
  cylinder(m,[0,1.96,0],[0,2.13,0],.16,metal,18);
  for(let f=0;f<FACES;f++){
   let a=f*2*Math.PI/FACES;let direction=[Math.sin(a),0,Math.cos(a)];
   let center=mul(direction,.70);center[1]=.41;box(m,center,[.14,.11,1.39],wireColor,a);
   let wheel=mul(direction,1.38);wheel[1]=.15;let axle=[Math.cos(a),0,-Math.sin(a)];cylinder(m,add(wheel,mul(axle,-.064)),add(wheel,mul(axle,.064)),.148,dark,18);cylinder(m,add(wheel,mul(axle,-.072)),add(wheel,mul(axle,.072)),.057,metal,12);box(m,[wheel[0],.31,wheel[2]],[.17,.15,.13],metal,a);
-  for(let x of [-WIDTH/2,WIDTH/2])rod(f,[x,1.96,APOTHEM],[x,10.18,APOTHEM],.023);
-  for(let y of [2.01,10.13]){rod(f,[-WIDTH/2,y,APOTHEM],[WIDTH/2,y,APOTHEM],.026);rod(f,[0,y,0],[0,y,APOTHEM],.022)}
-  for(let x of [-.51,.51])rod(f,[x,2.01,APOTHEM-.035],[x,10.1,APOTHEM-.035],.016);
+  for(let x of [-WIDTH/2,WIDTH/2])rod(f,[x,1.96,APOTHEM],[x,8.86,APOTHEM],.023);
+  for(let y of [2.01,8.81]){rod(f,[-WIDTH/2,y,APOTHEM],[WIDTH/2,y,APOTHEM],.026);rod(f,[0,y,0],[0,y,APOTHEM],.022)}
+  for(let x of [-.51,.51])rod(f,[x,2.01,APOTHEM-.035],[x,8.78,APOTHEM-.035],.016);
   for(let row=0;row<ROWS;row++){
    let y=TOP-row*STEP,bottom=y-.57,z=APOTHEM;
    rod(f,[-.65,bottom,z],[.65,bottom,z],.017);
@@ -61,7 +61,7 @@ window.createCarousel3D=function(canvas,onPick,onReady=()=>{},onError=()=>{}){
  function setView(a,t,z,p=0){angle=a;tilt=t;zoom=z;pan=p;schedule()}
  function schedule(){if(!request&&!failed)request=requestAnimationFrame(now=>{try{render(now)}catch(e){failed=true;request=0;onError(e)}})}
  function render(now){request=0;let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min((devicePixelRatio||1)*detail,4,4096/Math.max(w,h));if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
-  let yaw=rad(-angle),pitch=rad(-tilt),target=[0,5.04+pan,0],distance=16.7/zoom*Math.max(1,.48/(w/h));eye=add(target,[distance*Math.cos(pitch)*Math.sin(yaw),distance*Math.sin(pitch),distance*Math.cos(pitch)*Math.cos(yaw)]);matrix=multiply(persp(rad(37),w/h,.1,100),look(eye,target));gl.uniformMatrix4fv(U.uMatrix,false,matrix);
+  let yaw=rad(-angle),pitch=rad(-tilt),target=[0,4.4+pan,0],distance=16.7/zoom*Math.max(1,.48/(w/h));eye=add(target,[distance*Math.cos(pitch)*Math.sin(yaw),distance*Math.sin(pitch),distance*Math.cos(pitch)*Math.cos(yaw)]);matrix=multiply(persp(rad(37),w/h,.1,100),look(eye,target));gl.uniformMatrix4fv(U.uMatrix,false,matrix);
   draw(rack);
   let progress=anim?Math.min(1,(now-anim.start)/380):0;
   for(let s of slots){if(!s.card)continue;let off=s.card.id===hoverId&&!anim?add(mul(outward(s.face),.07),[0,.09,0]):[0,0,0];if(anim?.slot===s){let q=1-Math.pow(1-progress,3);off=add(mul(outward(s.face),.72*q),[0,.62*q,0])}draw(s.buf,s.tex,off)}
@@ -82,13 +82,13 @@ window.createSoftwareCarousel=function(canvas,onPick){
  const ctx=canvas.getContext('2d');if(!ctx)return null;
  let detail=1,rods=[],slots=[],cache=new Map(),angle=-12,tilt=-7,zoom=1,pan=0,matrix,eye,req=0,anim=null,hoverId=null;
  const rod=(a,b,r=.016,c='#eeeeee')=>rods.push({a,b,r,c});
- rod([0,.36,0],[0,10.05,0],.083,'#e2e2e2');
+ rod([0,.36,0],[0,8.73,0],.083,'#e2e2e2');
  for(let f=0;f<FACES;f++){
   let a=f*2*Math.PI/FACES,d=[Math.sin(a),0,Math.cos(a)],end=mul(d,1.4);end[1]=.42;
   rod([0,.42,0],end,.07,'#e2e2e2');rod([end[0],.30,end[2]],[end[0],.10,end[2]],.115,'#333333');
   const r=(a,b,w=.016,c)=>rod(local(f,...a),local(f,...b),w,c);
-  for(let x of [-WIDTH/2,WIDTH/2,-.51,.51])r([x,1.96,APOTHEM],[x,10.18,APOTHEM],.021);
-  for(let y of [2.01,10.13]){r([-WIDTH/2,y,APOTHEM],[WIDTH/2,y,APOTHEM],.026);r([0,y,0],[0,y,APOTHEM],.022)}
+  for(let x of [-WIDTH/2,WIDTH/2,-.51,.51])r([x,1.96,APOTHEM],[x,8.86,APOTHEM],.021);
+  for(let y of [2.01,8.81]){r([-WIDTH/2,y,APOTHEM],[WIDTH/2,y,APOTHEM],.026);r([0,y,0],[0,y,APOTHEM],.022)}
   for(let row=0;row<ROWS;row++){let b=TOP-row*STEP-.57,z=APOTHEM;r([-.65,b,z],[.65,b,z]);for(let x of [-.62,.62]){r([x,b+.40,z],[x,b+.04,z+.24]);r([x,b+.04,z+.24],[x,b-.015,z+.24]);r([x,b-.015,z+.24],[x,b-.015,z+.05])}r([-.62,b+.11,z+.245],[.62,b+.11,z+.245]);r([-.62,b-.01,z+.245],[.62,b-.01,z+.245]);for(let x of [-.48,.48])r([x,b-.01,z+.245],[x,b+.31,z+.245],.014)}
  }
  rods=rods.flatMap(r=>{let count=Math.max(1,Math.ceil(Math.hypot(...sub(r.b,r.a))/.35));return Array.from({length:count},(_,i)=>({...r,a:add(r.a,mul(sub(r.b,r.a),i/count)),b:add(r.a,mul(sub(r.b,r.a),(i+1)/count))}))});
@@ -97,7 +97,7 @@ window.createSoftwareCarousel=function(canvas,onPick){
  function setCards(cards,page){slots=[];for(let f=0;f<FACES;f++)for(let row=0;row<ROWS;row++){let card=cards[page*FACES*ROWS+row*FACES+f],corners=cardCorners(f,row),img;if(card){if(!cache.has(card.front)){img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=512;c.height=272;paintCard(c.getContext('2d'),img,512,272);img.card=c;schedule()};img.src=card.front;cache.set(card.front,img)}else img=cache.get(card.front)}slots.push({card,face:f,corners,img})}schedule()}
  function polygon(p){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath()}
  function render(now){req=0;let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min((devicePixelRatio||1)*detail,4,4096/Math.max(w,h));if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- let yaw=rad(-angle),pitch=rad(-tilt),target=[0,5.04+pan,0],dist=16.7/zoom*Math.max(1,.48/(w/h));eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);matrix=multiply(persp(rad(37),w/h,.1,100),look(eye,target));
+ let yaw=rad(-angle),pitch=rad(-tilt),target=[0,4.4+pan,0],dist=16.7/zoom*Math.max(1,.48/(w/h));eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);matrix=multiply(persp(rad(37),w/h,.1,100),look(eye,target));
  let objects=[];for(let r of rods){let a=project(matrix,r.a,w,h),b=project(matrix,r.b,w,h);if(!a||!b)continue;let mid=mul(add(r.a,r.b),.5);let distance=Math.hypot(...sub(eye,mid));let width=Math.max(1,r.r*h/(Math.tan(rad(37)/2)*distance));objects.push({z:(a[2]+b[2])/2,kind:'rod',a,b,width,c:r.c})}
  let progress=anim?Math.min(1,(now-anim.start)/380):0;for(let slot of slots){if(!slot.card)continue;let off=slot.card.id===hoverId&&!anim?add(mul(outward(slot.face),.07),[0,.09,0]):[0,0,0];if(anim?.slot===slot){let q=1-Math.pow(1-progress,3);off=add(mul(outward(slot.face),.72*q),[0,.62*q,0])}let corners=slot.corners.map(p=>add(p,off)),p=corners.map(v=>project(matrix,v,w,h));if(p.some(v=>!v))continue;let center=corners.reduce((a,b)=>add(a,mul(b,.25)),[0,0,0]);objects.push({z:p.reduce((s,v)=>s+v[2],0)/4,kind:'card',p,img:slot.img,front:dot(outward(slot.face),sub(eye,center))>0})}
  objects.sort((a,b)=>b.z-a.z);for(let o of objects){if(o.kind==='rod'){ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.a[0],o.a[1]);ctx.lineTo(o.b[0],o.b[1]);ctx.strokeStyle='#88888866';ctx.lineWidth=o.width+1;ctx.stroke();ctx.strokeStyle=o.c;ctx.lineWidth=o.width;ctx.stroke()}else{polygon(o.p);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle='#c8c8c8';ctx.lineWidth=.6;ctx.stroke();let src=o.img?.card;if(o.front&&src){let [bl,br,tr,tl]=o.p;let wi=Math.hypot(br[0]-bl[0],br[1]-bl[1]),hi=Math.hypot(tl[0]-bl[0],tl[1]-bl[1]);if(wi>1&&hi>1){ctx.save();polygon(o.p);ctx.clip();ctx.transform((tr[0]-tl[0])/wi,(tr[1]-tl[1])/wi,(bl[0]-tl[0])/hi,(bl[1]-tl[1])/hi,tl[0],tl[1]);ctx.drawImage(src,0,0,wi,hi);ctx.restore()}}}}

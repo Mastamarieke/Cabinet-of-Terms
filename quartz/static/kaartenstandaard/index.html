@@ -6,7 +6,7 @@
 <meta name="description" content="The Conversation Cards on a turning card stand, part of the Cabinet of Digital Terms. Every card links to its term.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261216e">
+<link rel="stylesheet" href="style.css?v=20261217b">
 </head>
 <body>
 <header class="band"><a class="band-title" href="https://cabinet.digitale-alertheid.nl/">Cabinet of Digital Terms</a><button class="band-btn" id="addBtn" hidden>+ Add card</button></header>
@@ -15,22 +15,22 @@
   <h1>Conversation Cards</h1>
   <p>Turn the stand and pick a card. The front is a drawing, the back says what it means, and leads to the term in the Cabinet.</p>
  </div>
- <div class="toolbar"><button id="randomBtn" class="random-btn" disabled>Pick a card</button><span class="toolbar-right"><span class="toolbar-note" id="faceNote">Side 1 of 5</span><button id="soundBtn" class="sound-btn" aria-pressed="true" title="Sound of paper and metal on or off">♪ Sound on</button></span></div>
+ <div class="toolbar"><button id="randomBtn" class="random-btn" disabled>Pick a card</button><a class="draw-btn" href="#invite">Draw a card with us</a></div>
  <div class="scene" id="scene" aria-label="Turning card stand">
   <canvas id="glScene" class="gl-scene" tabindex="0" aria-label="3D card stand. Arrow keys turn it, plus and minus zoom."></canvas>
   <canvas id="cpuScene" class="gl-scene" tabindex="0" aria-label="3D card stand"></canvas>
   <div class="model-anchor"><div class="model-scale" id="modelScale"><div class="model" id="model"><div class="rack" id="rack"></div><div class="pole"></div></div></div></div>
-  <div class="stage-top"><button id="loupeBtn" aria-pressed="false" title="Magnifier: look closer before you pick" aria-label="Magnifier">🔍</button><button id="topView" title="View from above" aria-label="View from above">⌑</button><button id="reset" title="Back to the start" aria-label="Back to the start">↺</button></div>
+  <div class="stage-top"><button id="soundBtn" aria-pressed="true" title="Sound of paper and metal on or off" aria-label="Sound">♪</button><button id="topView" title="View from above" aria-label="View from above">⌑</button><button id="reset" title="Back to the start" aria-label="Back to the start">↺</button></div>
   <div id="loupe" class="loupe" hidden aria-hidden="true"><div class="loupe-glass"><canvas id="loupeCanvas"></canvas></div><span class="loupe-label" id="loupeLabel"></span></div>
   <div id="panControls" class="pan-controls" hidden><button id="panUp" aria-label="Up">↑</button><input id="panRange" type="range" min="-100" max="100" step="1" value="0" aria-label="Height on the stand"><button id="panDown" aria-label="Down">↓</button></div>
-  <div class="stage-bottom"><div class="hint" id="sceneHint">Drag to turn · click a card</div><div class="controls"><button id="left" aria-label="Turn left">‹</button><button id="right" aria-label="Turn right">›</button><span class="control-line"></span><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
+  <div class="stage-bottom"><div class="stage-left"><button id="loupeBtn" class="look-btn" aria-pressed="false" title="A magnifier that follows your pointer">🔍 Look closer</button><div class="hint" id="sceneHint">Drag to turn · click a card</div></div><div class="controls"><button id="left" aria-label="Turn left">‹</button><button id="right" aria-label="Turn right">›</button><span class="control-line"></span><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
  </div>
  <div class="pager" id="pager" hidden><button id="previousPage" aria-label="Previous stand">‹</button><span id="pageLabel"></span><button id="nextPage" aria-label="Next stand">›</button></div>
 
  <section class="collection" aria-labelledby="allCards">
   <div class="collection-head"><h2 id="allCards">All cards <span id="count" class="count"></span></h2><input id="search" type="search" placeholder="Search a word…" aria-label="Search cards"></div>
   <div id="list" class="clusters"></div>
-  <p class="invite">These are <span id="shown">39</span> of the 260+ terms in the Cabinet, from <span id="clusterCount">10</span> of its 20 clusters. We want to draw them all.<br><strong>Would you like to draw a card with us?</strong> Send an email to <a href="mailto:info@digitale-alertheid.nl">info@digitale-alertheid.nl</a>.</p>
+  <p class="invite" id="invite">These are <span id="shown">39</span> of the 260+ terms in the Cabinet, from <span id="clusterCount">10</span> of its 20 clusters. We want to draw them all.<br><strong>Would you like to draw a card with us?</strong> Send an email to <a href="mailto:info@digitale-alertheid.nl">info@digitale-alertheid.nl</a>.</p>
   <div class="collection-foot" id="curatorFoot" hidden><button id="exportBtn" class="text-btn">Export added cards</button><p>Curator mode. Cards you add stay in this browser until they are added to the stand.</p></div>
  </section>
 </main>
@@ -64,7 +64,7 @@
 </form></dialog>
 <div id="toast" role="status"></div>
 <script src="cards.js?v=20261216c"></script>
-<script src="scene3d.js?v=20261216c"></script>
-<script src="app.js?v=20261216c"></script>
+<script src="scene3d.js?v=20261217c"></script>
+<script src="app.js?v=20261217c"></script>
 </body>
 </html>
