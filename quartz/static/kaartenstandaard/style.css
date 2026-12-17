@@ -168,3 +168,22 @@ dialog::backdrop{background:#1a1a1aa6}
 .invite{scroll-margin-top:20px}
 @media(max-width:600px){.look-btn{padding:6px 9px;font-size:.78rem}}
 .back-mail{font-size:clamp(1rem,2.2vw,1.4rem)}
+/* NEW! sticker on cards that are not yet in the printed set */
+.new-sticker{position:absolute;top:5%;right:4%;width:clamp(44px,13%,86px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font:700 clamp(.85rem,2.4vw,1.5rem)/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;transform:rotate(-12deg);box-shadow:0 2px 6px #0003;pointer-events:none}
+.slot .new-sticker{width:30%;top:4%;right:3%;font-size:.55rem;box-shadow:none}
+.new-tag{display:inline-block;margin-left:.5em;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font:700 .7rem/1.3 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px}
+/* All cards as a grid of drawings in a popup (17-12-2026); replaces the cluster list and the search field. */
+#allDialog{width:min(1100px,calc(100% - 24px))}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 18px;padding:22px}
+#allDialog .card-grid{max-height:calc(100vh - 110px);overflow:auto}
+.grid-card{min-width:0;display:flex;flex-direction:column;gap:8px;text-align:left;padding:0;background:none}
+.grid-front{position:relative;display:block;aspect-ratio:512/272;background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px #0001;transition:transform .15s,box-shadow .15s}
+.grid-front img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;display:block}
+.grid-card:hover .grid-front,.grid-card:focus-visible .grid-front{transform:translateY(-3px);box-shadow:0 6px 14px #0002}
+.grid-title{font-weight:600;font-size:.92rem;line-height:1.25}
+.grid-card:hover .grid-title{color:var(--red)}
+.grid-front .new-sticker{width:30%;top:-8%;right:-4%;font-size:.8rem}
+.fallback-title{text-align:center;margin:22px 0 0}
+.card-grid[hidden],.fallback-title[hidden]{display:none}
+#allBtn .count{margin-left:4px;vertical-align:1px}
+@media(max-width:600px){.card-grid{grid-template-columns:repeat(2,1fr);gap:16px 12px;padding:14px}#allDialog{width:100%;max-width:100%;max-height:100%;height:100%;margin:0}#allDialog .card-grid{max-height:calc(100% - 52px)}}

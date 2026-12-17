@@ -1,4 +1,4 @@
-/* Generated from the Cabinet entries by build_cards.py: title, definition (the first quote), cluster, maker of the drawing, drawing, address. Do not edit by hand. */
+/* Generated from the Cabinet entries by build_cards.py: title, definition (the first quote), cluster, maker of the drawing, drawing, address, new. Do not edit by hand. */
 window.CABINET_CARDS=[
  {
   "id": "tradwife",
@@ -322,7 +322,8 @@ window.CABINET_CARDS=[
   "cluster": "Gender & Identity",
   "maker": "Anne-Marie Bruinsma",
   "front": "../drawings-small/provider.png",
-  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Gender--and--Identity/Provider/"
+  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Gender--and--Identity/Provider/",
+  "new": true
  },
  {
   "id": "rizz",
@@ -331,7 +332,8 @@ window.CABINET_CARDS=[
   "cluster": "Gender & Identity",
   "maker": "Anne-Marie Bruinsma",
   "front": "../drawings-small/rizz.png",
-  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Gender--and--Identity/Rizz/"
+  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Gender--and--Identity/Rizz/",
+  "new": true
  },
  {
   "id": "alpha-male",
@@ -340,7 +342,8 @@ window.CABINET_CARDS=[
   "cluster": "Gender & Identity",
   "maker": "Anne-Marie Bruinsma",
   "front": "../drawings-small/alpha-male.png",
-  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Gender--and--Identity/Alpha-Male/"
+  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Gender--and--Identity/Alpha-Male/",
+  "new": true
  },
  {
   "id": "nudging",
@@ -349,6 +352,7 @@ window.CABINET_CARDS=[
   "cluster": "Platform Mechanisms & Economics",
   "maker": "Anne-Marie Bruinsma",
   "front": "../drawings-small/nudging.png",
-  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Nudging"
+  "url": "https://cabinet.digitale-alertheid.nl/Cabinet-of-Digital-Terms/Platform-Mechanisms--and--Economics/Nudging",
+  "new": true
  }
 ];

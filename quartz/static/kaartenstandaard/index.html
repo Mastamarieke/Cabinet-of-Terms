@@ -6,7 +6,7 @@
 <meta name="description" content="The Conversation Cards on a turning card stand, part of the Cabinet of Digital Terms. Every card links to its term.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261217b">
+<link rel="stylesheet" href="style.css?v=20261218f">
 </head>
 <body>
 <header class="band"><a class="band-title" href="https://cabinet.digitale-alertheid.nl/">Cabinet of Digital Terms</a><button class="band-btn" id="addBtn" hidden>+ Add card</button></header>
@@ -15,7 +15,7 @@
   <h1>Conversation Cards</h1>
   <p>Turn the stand and pick a card. The front is a drawing, the back says what it means, and leads to the term in the Cabinet.</p>
  </div>
- <div class="toolbar"><button id="randomBtn" class="random-btn" disabled>Pick a card</button><a class="draw-btn" href="#invite">Draw a card with us</a></div>
+ <div class="toolbar"><button id="randomBtn" class="random-btn" disabled>Pick a card</button><button id="allBtn" class="draw-btn" type="button">All cards <span id="count" class="count"></span></button><a class="draw-btn" id="drawBtn" href="#invite">Draw a card with us</a></div>
  <div class="scene" id="scene" aria-label="Turning card stand">
   <canvas id="glScene" class="gl-scene" tabindex="0" aria-label="3D card stand. Arrow keys turn it, plus and minus zoom."></canvas>
   <canvas id="cpuScene" class="gl-scene" tabindex="0" aria-label="3D card stand"></canvas>
@@ -27,9 +27,9 @@
  </div>
  <div class="pager" id="pager" hidden><button id="previousPage" aria-label="Previous stand">‹</button><span id="pageLabel"></span><button id="nextPage" aria-label="Next stand">›</button></div>
 
- <section class="collection" aria-labelledby="allCards">
-  <div class="collection-head"><h2 id="allCards">All cards <span id="count" class="count"></span></h2><input id="search" type="search" placeholder="Search a word…" aria-label="Search cards"></div>
-  <div id="list" class="clusters"></div>
+ <section class="collection">
+  <h2 id="allCards" class="fallback-title" hidden>All cards</h2>
+  <div id="fallbackList" class="card-grid" hidden></div>
   <p class="invite" id="invite">These are <span id="shown">39</span> of the 260+ terms in the Cabinet, from <span id="clusterCount">10</span> of its 20 clusters. We want to draw them all.<br><strong>Would you like to draw a card with us?</strong> Send an email to <a href="mailto:info@digitale-alertheid.nl">info@digitale-alertheid.nl</a>.</p>
   <div class="collection-foot" id="curatorFoot" hidden><button id="exportBtn" class="text-btn">Export added cards</button><p>Curator mode. Cards you add stay in this browser until they are added to the stand.</p></div>
  </section>
@@ -38,6 +38,11 @@
  <p class="makers">These Conversation Cards are made by the Narrative Typographers<br><span id="makers">Marieke de Vogel, Anne-Marie Bruinsma, Marco Pieck and Maik Hagens</span>.</p>
  <a class="foot-logo" href="https://digitale-alertheid.nl" aria-label="Project Digital Alertness"><img src="logo-white.svg" alt="Project Digital Alertness" width="355" height="24"></a>
 </footer>
+
+<dialog id="allDialog" aria-labelledby="allTitle">
+ <div class="dialog-top"><h2 id="allTitle">All cards</h2><button id="closeAll" class="close" aria-label="Close">×</button></div>
+ <div id="list" class="card-grid"></div>
+</dialog>
 
 <dialog id="viewDialog">
  <div class="dialog-top"><h2 id="viewTitle"></h2><button id="closeView" class="close" aria-label="Close">×</button></div>
@@ -63,8 +68,8 @@
  <div class="dialog-menu"><button type="button" class="secondary" id="cancelEdit">Cancel</button><button class="primary" type="submit" id="saveBtn">Save card</button></div>
 </form></dialog>
 <div id="toast" role="status"></div>
-<script src="cards.js?v=20261216c"></script>
-<script src="scene3d.js?v=20261217c"></script>
-<script src="app.js?v=20261218b"></script>
+<script src="cards.js?v=20261218f"></script>
+<script src="scene3d.js?v=20261218f"></script>
+<script src="app.js?v=20261218f"></script>
 </body>
 </html>

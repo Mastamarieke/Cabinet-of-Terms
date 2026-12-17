@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id);
 const curator=new URLSearchParams(location.search).has('curator');
 const faces=5, rows=10, faceAngle=360/faces, perPage=faces*rows;
 const base=(window.CABINET_CARDS||[]).map(c=>({...c,fixed:true}));
+window.CARD_NEW_FRONTS=base.filter(c=>c.new).map(c=>c.front.replace(/^\.\.\//,''));
 let extra=[],cards=base.slice(),page=0,activeId=null,editId=null,upload='',angle=-12,zoom=1.06,tilt=-7,pan=0,timer,lastDraw=null,drawing=false;
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
 let loupeOn=false,lx=null,ly=null;
@@ -24,7 +25,7 @@ function standCards(){const key=cards.map(c=>c.id).join('|');if(standCache&&stan
 function openBlank(){activeId=null;feedback('pick');$('viewTitle').textContent='Draw a card for the Cabinet';
  $('viewFront').replaceChildren(image(blankFront(),'An empty card: draw a card for the Cabinet'));
  const paper=el('div','back-paper'),a=el('a','back-link back-mail','info@digitale-alertheid.nl');a.href='mailto:info@digitale-alertheid.nl';a.addEventListener('click',e=>e.stopPropagation());paper.append(el('div','back-term','Join the Narrative Typographers'),a);
- $('viewBack').replaceChildren(paper);$('editBtn').hidden=$('deleteBtn').hidden=true;setFlip(false);$('viewDialog').showModal()}
+ $('viewBack').replaceChildren(paper);$('editBtn').hidden=$('deleteBtn').hidden=true;setFlip(false);$('returnBtn').textContent=$('allDialog').open?'Back to all cards':'Back on the stand';$('viewDialog').showModal()}
 const KEY='cabinet-cardstand-curator-v1',SOUND='cabinet-cardstand-sound';
 /* Sound of paper and metal (from the first prototype): turning the stand, picking a card, flipping it. On unless the viewer turns it off. */
 let sound=true,audio=null;try{sound=localStorage.getItem(SOUND)!=='off'}catch{}
@@ -41,7 +42,7 @@ function safeURL(s){if(!s)return '';try{let u=new URL(s);return ['http:','https:
 /* Renderers: WebGL first, then the software 3D, then a flat CSS rack. */
 let gl3=null,gpu=null,cpu=null;
 const pickCard=id=>{if(id)openCard(id)};
-function activate(renderer,kind){gl3=renderer;const s=$('scene');s.classList.remove('webgl-ready','cpu-ready','fallback');s.classList.add(kind);if(renderer)renderer.setCards(standCards(),page);else renderRack();updateModel()}
+function activate(renderer,kind){gl3=renderer;const s=$('scene');s.classList.remove('webgl-ready','cpu-ready','fallback');s.classList.add(kind);if(renderer)renderer.setCards(standCards(),page);else renderRack();renderList();updateModel()}
 try{cpu=window.createSoftwareCarousel?.($('cpuScene'),pickCard)||null}catch(e){console.warn(e)}
 if(cpu){gl3=cpu;$('scene').classList.add('cpu-ready')}else $('scene').classList.add('fallback');
 try{gpu=window.createCarousel3D?.($('glScene'),pickCard,()=>activate(gpu,'webgl-ready'),err=>{console.warn('3D fallback:',err);cpu?activate(cpu,'cpu-ready'):activate(null,'fallback')})||null}catch(e){console.warn('WebGL unavailable:',e)}
@@ -51,25 +52,16 @@ function renderRack(){
  const cards=standCards();if(gl3){gl3.setCards(cards,page);return}
  $('rack').replaceChildren();const ap=116/(2*Math.tan(Math.PI/faces));
  for(let f=0;f<faces;f++){const face=el('div','face');face.style.transform='rotateY('+f*faceAngle+'deg) translateZ('+ap+'px)';
-  for(let row=0;row<rows;row++){const card=cards[page*perPage+row*faces+f];if(!card)continue;const b=el('button','slot');b.style.top=row*48+'px';b.dataset.face=f;b.setAttribute('aria-label','Pick up card: '+card.title);b.append(image(card.front,''));b.onclick=()=>{if(!dragMoved)openCard(card.id)};face.append(b)}
+  for(let row=0;row<rows;row++){const card=cards[page*perPage+row*faces+f];if(!card)continue;const b=el('button','slot');b.style.top=row*48+'px';b.dataset.face=f;b.setAttribute('aria-label','Pick up card: '+card.title);b.append(image(card.front,''));if(card.new)b.append(el('span','new-sticker','NEW!'));b.onclick=()=>{if(!dragMoved)openCard(card.id)};face.append(b)}
   $('rack').append(face)}
 }
-function row(c){const b=el('button','list-row'),img=image(c.front,'');img.className='thumb';const info=el('div','list-info');info.append(el('div','list-title',c.title),el('div','list-meta',c.fixed?(c.maker?'By '+c.maker:''):'Added in this browser'));b.append(img,info);b.onclick=()=>openCard(c.id);return b}
-/* All cards, grouped by cluster in fold-outs. Searching opens the clusters with a match. */
-const openClusters=new Set();
-function renderList(){const q=$('search').value.toLowerCase().trim(),list=$('list');list.replaceChildren();
- const found=cards.filter(c=>(c.title+' '+c.definition+' '+(c.cluster||'')).toLowerCase().includes(q));
- if(!found.length){list.append(el('div','empty-message','No card with that word.'));return}
- const groups=new Map();for(const c of found){const k=c.cluster||'Added cards';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)}
- const names=[...groups.keys()].sort((a,b)=>groups.get(b).length-groups.get(a).length||a.localeCompare(b));
- const half=Math.ceil(names.length/2),cols=[el('div','cluster-col'),el('div','cluster-col')];list.append(...cols);
- names.forEach((name,i)=>{const d=el('details','cluster');d.open=!!q||openClusters.has(name);
-  const sum=el('summary');sum.append(el('span','',name),el('span','count',String(groups.get(name).length)));d.append(sum);
-  const box=el('div','cluster-cards');for(const c of groups.get(name))box.append(row(c));d.append(box);
-  d.addEventListener('toggle',()=>{if(q)return;d.open?openClusters.add(name):openClusters.delete(name)});
-  cols[i<half?0:1].append(d)})
- if(!q){$('shown').textContent=base.length;$('clusterCount').textContent=new Set(base.map(c=>c.cluster)).size}
-}
+/* All cards: the drawings in a grid, alphabetical, in a popup (button next to Pick a card).
+   Without 3D the same grid stands open on the page. Opening a card stacks it on the popup, so Back returns to the overview. */
+function tile(c){const b=el('button','grid-card'),f=el('span','grid-front'),img=image(c.front,'');f.append(img);if(c.new)f.append(el('span','new-sticker','NEW!'));b.append(f,el('span','grid-title',c.title));b.setAttribute('aria-label','Open card: '+c.title);b.onclick=()=>openCard(c.id);return b}
+function renderList(){const sorted=[...cards].sort((x,y)=>x.title.localeCompare(y.title));
+ for(const id of ['list','fallbackList'])$(id).replaceChildren(...sorted.map(tile));
+ const fb=$('scene').classList.contains('fallback');$('fallbackList').hidden=$('allCards').hidden=!fb;
+ $('shown').textContent=base.length;$('clusterCount').textContent=new Set(base.map(c=>c.cluster)).size}
 function renderMakers(){const n=new Map();for(const c of base)if(c.maker)n.set(c.maker,(n.get(c.maker)||0)+1);const m=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a));if(m.length)$('makers').textContent=m.length>1?m.slice(0,-1).join(', ')+' and '+m.at(-1):m[0]}
 function render(){const pages=Math.max(1,Math.ceil(cards.length/perPage));page=Math.min(page,pages-1);$('count').textContent=cards.length;$('pager').hidden=pages===1;$('pageLabel').textContent='Stand '+(page+1)+' of '+pages;$('previousPage').disabled=page===0;$('nextPage').disabled=page===pages-1;$('randomBtn').disabled=!cards.length||drawing;renderRack();renderList();renderMakers();updateModel()}
 
@@ -99,7 +91,8 @@ $('zoomIn').onclick=()=>setZoom(zoom+.15);$('zoomOut').onclick=()=>setZoom(zoom-
 $('reset').onclick=()=>{angle=-12;tilt=-7;zoom=START.zoom;pan=START.pan;updateModel()};
 $('topView').onclick=()=>{tilt=tilt<-60?-7:(gl3?-78:-20);pan=0;updateModel()};
 $('previousPage').onclick=()=>{page--;render()};$('nextPage').onclick=()=>{page++;render()};
-$('search').oninput=renderList;
+$('drawBtn').onclick=e=>{e.preventDefault();openBlank()};
+$('allBtn').onclick=()=>$('allDialog').showModal();$('closeAll').onclick=()=>$('allDialog').close();
 $('soundBtn').onclick=()=>{sound=!sound;try{localStorage.setItem(SOUND,sound?'on':'off')}catch{}showSound();feedback('flip')};showSound();
 if(window.ResizeObserver)new ResizeObserver(updateModel).observe($('scene'));else addEventListener('resize',updateModel);
 
@@ -119,17 +112,17 @@ function setFlip(back){const f=$('flipCard');if(f.classList.contains('flipped')!
  f.classList.toggle('flipped',back);clearTimeout(f._flat);if(back)f._flat=setTimeout(()=>{if(f.classList.contains('flipped'))f.classList.add('flat')},reduceMotion()?0:650);$('frontBtn').classList.toggle('active',!back);$('backBtn').classList.toggle('active',back)}
 function openCard(id){if(String(id).startsWith('blank-')){openBlank();return}const c=cards.find(x=>x.id===id);if(!c)return;activeId=id;feedback('pick');
  $('viewTitle').textContent=c.title;
- const front=$('viewFront');front.replaceChildren(image(c.front,'Drawing: '+c.title),el('small','',c.maker?'By Narrative Typographer '+c.maker:'© Narrative Typographers'));
+ const front=$('viewFront');front.replaceChildren(image(c.front,'Drawing: '+c.title),el('small','',c.maker?'By Narrative Typographer '+c.maker:'© Narrative Typographers'));if(c.new)front.append(el('span','new-sticker','NEW!'));
  const paper=el('div','back-paper');paper.append(el('div','back-term',c.title),el('p','back-def',c.definition||''));if(c.cluster)paper.append(el('div','back-cluster',c.cluster));
  const url=safeURL(c.url);if(url){const a=el('a','back-link','Read more in the Cabinet →');a.href=url;a.addEventListener('click',e=>e.stopPropagation());a.addEventListener('keydown',e=>e.stopPropagation());paper.append(a)}
  $('viewBack').replaceChildren(paper);
  $('editBtn').hidden=$('deleteBtn').hidden=!(curator&&!c.fixed);
- setFlip(false);$('viewDialog').showModal()}
+ setFlip(false);$('returnBtn').textContent=$('allDialog').open?'Back to all cards':'Back on the stand';$('viewDialog').showModal()}
 $('frontBtn').onclick=()=>setFlip(false);$('backBtn').onclick=()=>setFlip(true);
 $('flipCard').onclick=()=>setFlip(!$('flipCard').classList.contains('flipped'));
 $('flipCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('flipCard').click()}};
 $('closeView').onclick=$('returnBtn').onclick=()=>$('viewDialog').close();
-for(const d of [$('viewDialog'),$('editDialog')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+for(const d of [$('allDialog'),$('viewDialog'),$('editDialog')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
 
 /* Curator mode. */
 if(curator){$('addBtn').hidden=false;$('curatorFoot').hidden=false}

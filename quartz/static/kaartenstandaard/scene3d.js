@@ -43,7 +43,9 @@ function cardCorners(face,row){let top=TOP-row*STEP+.025,bt=top-.60;return[local
 function cardMesh(corners,color){let [a,b,c,d]=corners,n=unit(cross(sub(b,a),sub(d,a)));return [...vertex(a,n,color,[0,1]),...vertex(b,n,color,[1,1]),...vertex(c,n,color,[1,0]),...vertex(a,n,color,[0,1]),...vertex(c,n,color,[1,0]),...vertex(d,n,color,[0,0])]}
 function pointIn(poly,x,y){let s=0;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],k=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(Math.abs(k)<1e-6)continue;if(!s)s=Math.sign(k);else if(s!==Math.sign(k))return false}return true}
 // The drawing sits on a white card with a margin, like the printed card.
-function paintCard(ctx,img,w,h){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);let pad=.1,k=Math.min(w*(1-2*pad)/img.width,h*(1-2*pad)/img.height),iw=img.width*k,ih=img.height*k;ctx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
+function paintCard(ctx,img,w,h){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);let pad=.1,k=Math.min(w*(1-2*pad)/img.width,h*(1-2*pad)/img.height),iw=img.width*k,ih=img.height*k;ctx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);if((window.CARD_NEW_FRONTS||[]).some(f=>img.src.endsWith(f)))newSticker(ctx,w,h)}
+// A round red NEW! sticker, slightly tilted, on the top right corner.
+function newSticker(ctx,w,h){let r=h*.17,x=w-r*1.2,y=r*1.2;ctx.save();ctx.translate(x,y);ctx.rotate(-.21);ctx.fillStyle='#E50056';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.font='700 '+Math.round(r*.78)+'px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('NEW!',0,r*.05);ctx.restore()}
 
 window.createCarousel3D=function(canvas,onPick,onReady=()=>{},onError=()=>{}){
  let gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return null;
