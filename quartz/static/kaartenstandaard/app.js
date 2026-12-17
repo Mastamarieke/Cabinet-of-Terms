@@ -5,25 +5,25 @@ const $=id=>document.getElementById(id);
 const curator=new URLSearchParams(location.search).has('curator');
 const faces=5, rows=10, faceAngle=360/faces, perPage=faces*rows;
 const base=(window.CABINET_CARDS||[]).map(c=>({...c,fixed:true}));
-let extra=[],cards=base.slice(),page=0,activeId=null,editId=null,upload='',angle=-12,zoom=1.3,tilt=-7,pan=1.1,timer,lastDraw=null,drawing=false;
+let extra=[],cards=base.slice(),page=0,activeId=null,editId=null,upload='',angle=-12,zoom=1.06,tilt=-7,pan=0,timer,lastDraw=null,drawing=false;
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
 let loupeOn=false,lx=null,ly=null;
 /* At the start the stand is a little closer, on the upper rows, so the drawings can be recognised (feedback 16-12-2026). */
-const START={zoom:1.3,pan:1.1};
+const START={zoom:1.06,pan:0};
 /* The empty pockets under the cards hold blank cards: the terms that are not drawn yet. Picking one gives the invitation. */
 let blankImg='',standCache=null;
-function blankFront(){if(blankImg)return blankImg;const c=document.createElement('canvas');c.width=600;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,320);g.setLineDash([14,10]);g.lineWidth=5;g.strokeStyle='#E50056';g.strokeRect(30,30,540,260);g.fillStyle='#E50056';g.textAlign='center';g.font='bold 110px Arial, sans-serif';g.fillText('?',300,165);g.font='bold 34px Arial, sans-serif';g.fillStyle='#1A1A1A';g.fillText('DRAW A CARD',300,220);g.fillText('WITH ME',300,260);blankImg=c.toDataURL('image/png');return blankImg}
+function blankFront(){if(blankImg)return blankImg;const c=document.createElement('canvas');c.width=600;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,320);g.setLineDash([14,10]);g.lineWidth=5;g.strokeStyle='#E50056';g.strokeRect(30,30,540,260);g.fillStyle='#E50056';g.textAlign='center';g.font='bold 110px Arial, sans-serif';g.fillText('?',300,165);g.font='bold 34px Arial, sans-serif';g.fillStyle='#1A1A1A';g.fillText('DRAW A CARD',300,220);g.fillText('FOR THE CABINET',300,260);blankImg=c.toDataURL('image/png');return blankImg}
 /* The blank cards are spread over the stand between the drawn ones, always in the same places (a fixed seed),
    so a card does not move when the page is opened again. */
 function standCards(){const key=cards.map(c=>c.id).join('|');if(standCache&&standCache.key===key)return standCache.list;
  const n=Math.max(1,Math.ceil(cards.length/perPage))*perPage;let seed=20261217;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
  const slots=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
  const blankAt=new Set(slots.slice(0,n-cards.length)),out=[];let k=0;
- for(let i=0;i<n;i++)out.push(blankAt.has(i)?{id:'blank-'+i,title:'Draw a card with me',front:blankFront(),blank:true}:cards[k++]);
+ for(let i=0;i<n;i++)out.push(blankAt.has(i)?{id:'blank-'+i,title:'Draw a card for the Cabinet',front:blankFront(),blank:true}:cards[k++]);
  standCache={key,list:out};return out}
-function openBlank(){activeId=null;feedback('pick');$('viewTitle').textContent='Draw a card with me';
- $('viewFront').replaceChildren(image(blankFront(),'An empty card: draw a card with me'));
- const paper=el('div','back-paper'),a=el('a','back-link back-mail','info@digitale-alertheid.nl');a.href='mailto:info@digitale-alertheid.nl';a.addEventListener('click',e=>e.stopPropagation());paper.append(a);
+function openBlank(){activeId=null;feedback('pick');$('viewTitle').textContent='Draw a card for the Cabinet';
+ $('viewFront').replaceChildren(image(blankFront(),'An empty card: draw a card for the Cabinet'));
+ const paper=el('div','back-paper'),a=el('a','back-link back-mail','info@digitale-alertheid.nl');a.href='mailto:info@digitale-alertheid.nl';a.addEventListener('click',e=>e.stopPropagation());paper.append(el('div','back-term','Join the Narrative Typographers'),a);
  $('viewBack').replaceChildren(paper);$('editBtn').hidden=$('deleteBtn').hidden=true;setFlip(false);$('viewDialog').showModal()}
 const KEY='cabinet-cardstand-curator-v1',SOUND='cabinet-cardstand-sound';
 /* Sound of paper and metal (from the first prototype): turning the stand, picking a card, flipping it. On unless the viewer turns it off. */
