@@ -6,7 +6,7 @@
 <meta name="description" content="The Conversation Cards on a turning card stand, part of the Cabinet of Digital Terms. Every card links to its term.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261218f">
+<link rel="stylesheet" href="style.css?v=20261218h">
 </head>
 <body>
 <header class="band"><a class="band-title" href="https://cabinet.digitale-alertheid.nl/">Cabinet of Digital Terms</a><button class="band-btn" id="addBtn" hidden>+ Add card</button></header>
@@ -30,7 +30,7 @@
  <section class="collection">
   <h2 id="allCards" class="fallback-title" hidden>All cards</h2>
   <div id="fallbackList" class="card-grid" hidden></div>
-  <p class="invite" id="invite">These are <span id="shown">39</span> of the 260+ terms in the Cabinet, from <span id="clusterCount">10</span> of its 20 clusters. We want to draw them all.<br><strong>Would you like to draw a card with us?</strong> Send an email to <a href="mailto:info@digitale-alertheid.nl">info@digitale-alertheid.nl</a>.</p>
+  <p class="invite" id="invite">These are <span id="shown">39</span> of the 260+ terms in the Cabinet, from <span id="clusterCount">10</span> of its 20 clusters. We want to draw them all.</p>
   <div class="collection-foot" id="curatorFoot" hidden><button id="exportBtn" class="text-btn">Export added cards</button><p>Curator mode. Cards you add stay in this browser until they are added to the stand.</p></div>
  </section>
 </main>
@@ -41,6 +41,7 @@
 
 <dialog id="allDialog" aria-labelledby="allTitle">
  <div class="dialog-top"><h2 id="allTitle">All cards</h2><button id="closeAll" class="close" aria-label="Close">×</button></div>
+ <div id="clusterFilter" class="filter-row" role="group" aria-label="Show cards from one cluster"></div>
  <div id="list" class="card-grid"></div>
 </dialog>
 
@@ -68,8 +69,8 @@
  <div class="dialog-menu"><button type="button" class="secondary" id="cancelEdit">Cancel</button><button class="primary" type="submit" id="saveBtn">Save card</button></div>
 </form></dialog>
 <div id="toast" role="status"></div>
-<script src="cards.js?v=20261218f"></script>
-<script src="scene3d.js?v=20261218f"></script>
-<script src="app.js?v=20261218f"></script>
+<script src="cards.js?v=20261218h"></script>
+<script src="scene3d.js?v=20261218h"></script>
+<script src="app.js?v=20261218h"></script>
 </body>
 </html>

@@ -2,6 +2,8 @@
 /* Card stand: the fixed set comes from cards.js (built from the Cabinet entries).
    Curator mode (?curator in the address) adds cards in this browser only, to export and add to the set. */
 const $=id=>document.getElementById(id);
+/* On a touch screen an up-and-down swipe scrolls the page (touch-action: pan-y in the css); sideways turns the stand. */
+const touch=matchMedia('(pointer: coarse)').matches;
 const curator=new URLSearchParams(location.search).has('curator');
 const faces=5, rows=10, faceAngle=360/faces, perPage=faces*rows;
 const base=(window.CABINET_CARDS||[]).map(c=>({...c,fixed:true}));
@@ -13,7 +15,9 @@ let loupeOn=false,lx=null,ly=null;
 const START={zoom:1.06,pan:0};
 /* The empty pockets under the cards hold blank cards: the terms that are not drawn yet. Picking one gives the invitation. */
 let blankImg='',standCache=null;
-function blankFront(){if(blankImg)return blankImg;const c=document.createElement('canvas');c.width=600;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,320);g.setLineDash([14,10]);g.lineWidth=5;g.strokeStyle='#E50056';g.strokeRect(30,30,540,260);g.fillStyle='#E50056';g.textAlign='center';g.font='bold 110px Arial, sans-serif';g.fillText('?',300,165);g.font='bold 34px Arial, sans-serif';g.fillStyle='#1A1A1A';g.fillText('DRAW A CARD',300,220);g.fillText('FOR THE CABINET',300,260);blankImg=c.toDataURL('image/png');return blankImg}
+function blankFront(){if(blankImg)return blankImg;const c=document.createElement('canvas');c.width=600;c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,320);g.setLineDash([14,10]);g.lineWidth=5;g.strokeStyle='#E50056';g.strokeRect(30,30,540,260);g.fillStyle='#E50056';g.textAlign='center';const F='"Barlow Condensed","Arial Narrow",sans-serif';g.font='700 104px '+F;g.fillText('?',300,140);g.font='700 60px '+F;g.fillStyle='#1A1A1A';g.fillText('DRAW A CARD',300,207);g.fillText('FOR THE CABINET',300,264);blankImg=c.toDataURL('image/png');return blankImg}
+/* The blank card is drawn on a canvas; once Barlow Condensed has loaded, draw it again and refresh the stand. */
+document.fonts?.load('700 60px "Barlow Condensed"').then(()=>{blankImg='';standCache=null;if(gl3?.setCards)gl3.setCards(standCards(),page);else renderRack()}).catch(()=>{});
 /* The blank cards are spread over the stand between the drawn ones, always in the same places (a fixed seed),
    so a card does not move when the page is opened again. */
 function standCards(){const key=cards.map(c=>c.id).join('|');if(standCache&&standCache.key===key)return standCache.list;
@@ -58,8 +62,16 @@ function renderRack(){
 /* All cards: the drawings in a grid, alphabetical, in a popup (button next to Pick a card).
    Without 3D the same grid stands open on the page. Opening a card stacks it on the popup, so Back returns to the overview. */
 function tile(c){const b=el('button','grid-card'),f=el('span','grid-front'),img=image(c.front,'');f.append(img);if(c.new)f.append(el('span','new-sticker','NEW!'));b.append(f,el('span','grid-title',c.title));b.setAttribute('aria-label','Open card: '+c.title);b.onclick=()=>openCard(c.id);return b}
-function renderList(){const sorted=[...cards].sort((x,y)=>x.title.localeCompare(y.title));
- for(const id of ['list','fallbackList'])$(id).replaceChildren(...sorted.map(tile));
+/* Cluster buttons above the grid: All, then each cluster with its number of cards. */
+let clusterFilter='';
+function renderFilter(){const n=new Map();for(const c of cards){const k=c.cluster||'Added cards';n.set(k,(n.get(k)||0)+1)}
+ if(clusterFilter&&!n.has(clusterFilter))clusterFilter='';
+ const names=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a)||a.localeCompare(b));
+ const chip=(label,count,value)=>{const b=el('button','filter-chip');b.type='button';b.append(el('span','',label),el('span','chip-n',String(count)));b.setAttribute('aria-pressed',String(clusterFilter===value));b.onclick=()=>{clusterFilter=value;renderList();$('list').scrollTop=0;$('clusterFilter').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})};return b};
+ $('clusterFilter').replaceChildren(chip('All',cards.length,''),...names.map(k=>chip(k,n.get(k),k)))}
+function renderList(){const sorted=[...cards].sort((x,y)=>x.title.localeCompare(y.title));renderFilter();
+ $('list').replaceChildren(...sorted.filter(c=>!clusterFilter||(c.cluster||'Added cards')===clusterFilter).map(tile));
+ $('fallbackList').replaceChildren(...sorted.map(tile));
  const fb=$('scene').classList.contains('fallback');$('fallbackList').hidden=$('allCards').hidden=!fb;
  $('shown').textContent=base.length;$('clusterCount').textContent=new Set(base.map(c=>c.cluster)).size}
 function renderMakers(){const n=new Map();for(const c of base)if(c.maker)n.set(c.maker,(n.get(c.maker)||0)+1);const m=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a));if(m.length)$('makers').textContent=m.length>1?m.slice(0,-1).join(', ')+' and '+m.at(-1):m[0]}
@@ -67,7 +79,7 @@ function render(){const pages=Math.max(1,Math.ceil(cards.length/perPage));page=M
 
 function panLimit(){return zoom>1?6.3*(1-1/zoom)+.2:0}
 function updateModel(){const limit=panLimit();pan=Math.max(-limit,Math.min(limit,pan));$('panControls').hidden=!(zoom>1.001);$('panRange').value=limit?Math.round(pan/limit*100):0;$('panUp').disabled=pan>=limit-.001;$('panDown').disabled=pan<=-limit+.001;
- $('sceneHint').textContent=loupeOn?'Move the magnifier · click a card':zoom>1.001?'Scroll or drag up and down · click a card':'Drag to turn · click a card';
+ $('sceneHint').textContent=loupeOn?'Move the magnifier · click a card':touch?(zoom>1.001?'Swipe sideways to turn · slider to go up and down':'Swipe sideways to turn · tap a card'):zoom>1.001?'Scroll or drag up and down · click a card':'Drag to turn · click a card';
  if(gl3){gl3.setView(angle,tilt,zoom,pan);return}
  const s=Math.min(($('scene').clientHeight-60)/620,$('scene').clientWidth/320)*zoom;$('modelScale').style.setProperty('--scale',s);$('modelScale').style.setProperty('--pan',pan*60+'px');$('model').style.transform='rotateX('+tilt+'deg) rotateY('+angle+'deg)'}
 const setPan=v=>{pan=v;updateModel()},setZoom=v=>{zoom=Math.max(.65,Math.min(1.7,v));updateModel()};
